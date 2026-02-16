@@ -52,8 +52,13 @@
                 <div class="relative">
                     <input id="registerPassword" type="password" name="password" required minlength="8" maxlength="255" autocomplete="new-password" readonly data-lpignore="true" data-form-type="other" class="w-full border-gray-200 rounded-2xl p-4 pr-12 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter password">
                     <button type="button" id="toggleRegisterPassword" class="absolute inset-y-0 right-0 px-4 text-gray-400 hover:text-gray-600" aria-label="Show password">
-                        <i class="fas fa-eye js-eye-open"></i>
-                        <i class="fas fa-eye-slash hidden js-eye-closed"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 js-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7S3.732 16.057 2.458 12z" />
+                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden js-eye-closed" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.956 9.956 0 012.043-3.368m2.225-1.92A9.96 9.96 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411M15 12a3 3 0 00-3-3m0 0a3 3 0 00-2.83 2M3 3l18 18" />
+                        </svg>
                     </button>
                 </div>
             </div>
@@ -63,8 +68,13 @@
                 <div class="relative">
                     <input id="registerPasswordConfirmation" type="password" name="password_confirmation" required minlength="8" maxlength="255" autocomplete="new-password" readonly data-lpignore="true" data-form-type="other" class="w-full border-gray-200 rounded-2xl p-4 pr-12 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Confirm password">
                     <button type="button" id="toggleRegisterPasswordConfirmation" class="absolute inset-y-0 right-0 px-4 text-gray-400 hover:text-gray-600" aria-label="Show password confirmation">
-                        <i class="fas fa-eye js-eye-open"></i>
-                        <i class="fas fa-eye-slash hidden js-eye-closed"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 js-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7S3.732 16.057 2.458 12z" />
+                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden js-eye-closed" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.956 9.956 0 012.043-3.368m2.225-1.92A9.96 9.96 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411M15 12a3 3 0 00-3-3m0 0a3 3 0 00-2.83 2M3 3l18 18" />
+                        </svg>
                     </button>
                 </div>
             </div>

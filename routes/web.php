@@ -36,12 +36,32 @@ Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 Route::get('/email/verify', function () {
     if (auth()->check() && auth()->user()->hasVerifiedEmail()) {
+        $role = auth()->user()->role;
+        if ($role === 'super-admin') {
+            return redirect()->route('superadmin.dashboard');
+        }
+        if ($role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+        if ($role === 'doctor') {
+            return redirect()->route('doctor.dashboard');
+        }
         return redirect()->route('dashboard');
     }
     return view('auth.verify-email');
 })->middleware('auth')->name('verification.notice');
 Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
     $request->fulfill();
+    $role = $request->user()->role;
+    if ($role === 'super-admin') {
+        return redirect()->route('superadmin.dashboard')->with('success', 'Email verified successfully.');
+    }
+    if ($role === 'admin') {
+        return redirect()->route('admin.dashboard')->with('success', 'Email verified successfully.');
+    }
+    if ($role === 'doctor') {
+        return redirect()->route('doctor.dashboard')->with('success', 'Email verified successfully.');
+    }
     return redirect()->route('dashboard')->with('success', 'Email verified successfully.');
 })->middleware(['auth', 'signed', 'throttle:6,1'])->name('verification.verify');
 Route::post('/email/verification-notification', function (Request $request) {

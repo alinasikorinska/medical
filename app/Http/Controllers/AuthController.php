@@ -75,21 +75,27 @@ public function login(Request $request)
         // 3. Success! Regenerate session for security
         $request->session()->regenerate();
 
-        $role = auth()->user()->role;
-        if ($role === 'patient' && !auth()->user()->hasVerifiedEmail()) {
-            return redirect()->route('verification.notice');
-        }
+        $user = auth()->user();
+        $role = $user->role;
+        $defaultRoute = 'dashboard';
+
         if ($role === 'super-admin') {
-            return redirect()->route('superadmin.dashboard');
-        }
-        if ($role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-        if ($role === 'doctor') {
-            return redirect()->route('doctor.dashboard');
+            $defaultRoute = 'superadmin.dashboard';
+        } elseif ($role === 'admin') {
+            $defaultRoute = 'admin.dashboard';
+        } elseif ($role === 'doctor') {
+            $defaultRoute = 'doctor.dashboard';
         }
 
-        return redirect()->route('dashboard');
+        $intendedUrl = (string) $request->session()->get('url.intended', '');
+        $intendedIsEmailVerification = str_contains($intendedUrl, '/email/verify/');
+
+        // If user came from verification email link, allow intended redirect to that signed URL.
+        if ($role === 'patient' && !$user->hasVerifiedEmail() && !$intendedIsEmailVerification) {
+            return redirect()->route('verification.notice');
+        }
+
+        return redirect()->intended(route($defaultRoute));
     }
 
     // 4. Failure! Send them back with an error
