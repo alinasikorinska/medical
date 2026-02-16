@@ -48,7 +48,7 @@
 
                 <div class="flex items-center gap-4 mb-4">
                     @if($doctor->profile_picture)
-                        <img src="{{ asset('storage/' . $doctor->profile_picture) }}" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border border-gray-200">
+                        <img src="{{ asset('storage/' . str_replace('\\', '/', $doctor->profile_picture)) }}" alt="Profile" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($doctor->name . ' ' . $doctor->surname) }}&background=e2e8f0&color=1e293b&size=128';" class="w-16 h-16 rounded-2xl object-cover border border-gray-200">
                     @else
                         <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 font-bold flex items-center justify-center border border-blue-100">
                             {{ strtoupper(substr($doctor->name, 0, 1)) }}

@@ -19,7 +19,8 @@
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 mb-8">
         <div class="flex flex-col md:flex-row items-center gap-8">
             <div class="relative">
-                <img src="{{ $doctor->profile_picture ? asset('storage/' . $doctor->profile_picture) : 'https://ui-avatars.com/api/?name='.urlencode($doctor->name).'&background=random' }}" 
+                <img src="{{ $doctor->profile_picture ? asset('storage/' . str_replace('\\', '/', $doctor->profile_picture)) : 'https://ui-avatars.com/api/?name='.urlencode($doctor->name).'&background=random' }}"
+                     onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($doctor->name . ' ' . $doctor->surname) }}&background=e2e8f0&color=1e293b&size=512';"
                      class="w-48 h-48 rounded-2xl object-cover shadow-lg border-4 border-white">
                 <div class="absolute -bottom-2 -right-2 bg-green-500 w-6 h-6 rounded-full border-4 border-white" title="Available for booking"></div>
             </div>
@@ -128,7 +129,7 @@
                 <div class="flex items-center">
                     @php
                         $reviewUser = $review->user;
-                        $avatarPath = $reviewUser->profile_picture ? asset('storage/' . $reviewUser->profile_picture) : null;
+                        $avatarPath = $reviewUser->profile_picture ? asset('storage/' . str_replace('\\', '/', $reviewUser->profile_picture)) : null;
                         $initials = strtoupper(
                             substr($reviewUser->name ?? '', 0, 1) .
                             substr($reviewUser->surname ?? '', 0, 1)
@@ -138,7 +139,7 @@
                         }
                     @endphp
                     @if($avatarPath)
-                        <img src="{{ $avatarPath }}" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <img src="{{ $avatarPath }}" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode(($reviewUser->name ?? '') . ' ' . ($reviewUser->surname ?? '')) }}&background=e2e8f0&color=1e293b&size=128';" class="w-10 h-10 rounded-full mr-3 object-cover">
                     @else
                         <div class="w-10 h-10 rounded-full mr-3 bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-xs font-bold">
                             {{ $initials }}

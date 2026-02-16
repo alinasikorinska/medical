@@ -58,6 +58,7 @@ class AppointmentController extends Controller
         'patient_name' => $request->patient_name,
         'patient_email' => $request->patient_email,
         'patient_phone' => $request->patient_phone,
+        'notes' => $request->notes,
         'date' => $request->appointment_date,
         'time' => $request->appointment_time,
     ];

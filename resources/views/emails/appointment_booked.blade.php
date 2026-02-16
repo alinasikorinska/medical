@@ -6,6 +6,9 @@
         <li><strong>Patient:</strong> {{ $details['patient_name'] }}</li>
         <li><strong>Date:</strong> {{ $details['date'] }}</li>
         <li><strong>Time:</strong> {{ $details['time'] }}</li>
+        @if(!empty($details['notes']))
+            <li><strong>Notes / Complaints:</strong> {{ $details['notes'] }}</li>
+        @endif
     </ul>
     <p><strong>Patient Contact:</strong> {{ $details['patient_email'] }} | {{ $details['patient_phone'] }}</p>
     <hr>

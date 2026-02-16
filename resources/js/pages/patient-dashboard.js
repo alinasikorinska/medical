@@ -98,7 +98,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="flex ${isMe ? 'justify-end' : 'justify-start'} mb-4">
                     <div class="max-w-[90%] flex items-end gap-2 ${isMe ? 'flex-row-reverse' : ''}">
                         ${avatarUrl
-                            ? `<img src="${avatarUrl}" class="w-8 h-8 rounded-full object-cover border border-gray-200" alt="${escapeHtml(fullName)}">`
+                            ? `<div class="relative w-8 h-8">
+                                    <img src="${avatarUrl}" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-8 h-8 rounded-full object-cover border border-gray-200" alt="${escapeHtml(fullName)}">
+                                    <div class="hidden w-8 h-8 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-[10px] font-bold">${escapeHtml(initials)}</div>
+                               </div>`
                             : `<div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-[10px] font-bold">${escapeHtml(initials)}</div>`
                         }
                         <div class="max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm ${isMe ? 'bg-blue-600 text-white' : 'bg-white text-gray-700'}">
@@ -128,7 +131,10 @@ document.addEventListener('DOMContentLoaded', function () {
         ticketAgentInfo.innerHTML = `
             <div class="flex items-center gap-2">
                 ${avatarUrl
-                    ? `<img src="${avatarUrl}" class="w-6 h-6 rounded-full object-cover border border-blue-200" alt="Agent avatar">`
+                    ? `<div class="relative w-6 h-6">
+                            <img src="${avatarUrl}" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-6 h-6 rounded-full object-cover border border-blue-200" alt="Agent avatar">
+                            <div class="hidden w-6 h-6 rounded-full bg-white/20 text-white text-[10px] font-bold flex items-center justify-center border border-blue-200">${escapeHtml(initials)}</div>
+                       </div>`
                     : `<div class="w-6 h-6 rounded-full bg-white/20 text-white text-[10px] font-bold flex items-center justify-center border border-blue-200">${escapeHtml(initials)}</div>`
                 }
                 <span>Assigned to: <strong>${escapeHtml(fullName)}</strong></span>
