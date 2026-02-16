@@ -11,3 +11,7 @@
 }
 
 @import './pages/doctor-profile.css';
+
+[x-cloak] {
+    display: none !important;
+}

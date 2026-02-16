@@ -100,14 +100,27 @@ public function getAvailableSlots(Request $request, $doctorId)
 
 public function cancel(Appointment $appointment)
 {
-    if ($appointment->user_id !== auth()->id()) {
-        abort(403);
+    $user = auth()->user();
+    $ownsByUserId = (int) $appointment->user_id === (int) $user->id;
+    $ownsLegacyGuestBooking = empty($appointment->user_id)
+        && strcasecmp((string) $appointment->email, (string) $user->email) === 0;
+
+    if (!$ownsByUserId && !$ownsLegacyGuestBooking) {
+        return redirect()->route('dashboard')->with('warning', 'You cannot cancel this appointment.');
     }
 
-    $appointment->update(['status' => 'cancelled']);
+    // Link legacy guest booking to the logged-in user once they cancel/manage it.
+    $appointment->update([
+        'user_id' => $appointment->user_id ?: $user->id,
+        'status' => 'cancelled',
+    ]);
+
+    $doctorName = $appointment->doctor
+        ? trim($appointment->doctor->name . ' ' . $appointment->doctor->surname)
+        : 'Specialist';
 
     $mailData = [
-        'doctor_name'    => $appointment->doctor->name . ' ' . $appointment->doctor->surname,
+        'doctor_name'    => $doctorName,
         'patient_name'   => $appointment->full_name,
         'patient_email'  => $appointment->email,
         'date'           => $appointment->appointment_date->format('d M Y'),

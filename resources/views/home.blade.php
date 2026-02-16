@@ -36,6 +36,39 @@
     </div>
 </section>
 
+<section id="why-us" class="py-14 bg-gradient-to-b from-white to-blue-50/40">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-gray-900">Why Patients Choose Us</h2>
+            <p class="text-gray-500 mt-2">Clear communication, reliable scheduling, and specialist-first care.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3 class="font-bold text-gray-900">Smart Scheduling</h3>
+                <p class="text-sm text-gray-500 mt-2">Only real available slots are shown. Cancellations free slots instantly.</p>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h3 class="font-bold text-gray-900">Verified Specialists</h3>
+                <p class="text-sm text-gray-500 mt-2">Browse detailed profiles, patient reviews, and doctor-specific schedules.</p>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3 class="font-bold text-gray-900">Real Support Tickets</h3>
+                <p class="text-sm text-gray-500 mt-2">Patients get assigned agents and track conversations from dashboard chat.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section id="doctors" class="py-20 bg-gray-50">
     <div class="container mx-auto px-6">
         <div class="text-center mb-16">

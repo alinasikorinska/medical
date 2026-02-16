@@ -41,20 +41,39 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
-            <div class="lg:col-span-2 space-y-6" x-data="{ tab: 'appointments' }">
+            <div class="lg:col-span-2 space-y-6"
+                 x-data="{
+                    tab: 'appointments',
+                    init() {
+                        if (window.location.hash === '#tickets') this.tab = 'tickets';
+                        if (window.location.hash === '#profile') this.tab = 'profile';
+                    },
+                    setTab(nextTab) {
+                        this.tab = nextTab;
+                        if (nextTab === 'tickets') {
+                            history.replaceState(null, '', '#tickets');
+                            return;
+                        }
+                        if (nextTab === 'profile') {
+                            history.replaceState(null, '', '#profile');
+                            return;
+                        }
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                 }">
     <div class="flex p-1 bg-gray-100 rounded-2xl w-fit mb-6">
-        <button @click="tab = 'appointments'" 
+        <button @click="setTab('appointments')" 
                 :class="tab === 'appointments' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500'" 
                 class="px-8 py-2.5 rounded-xl font-bold text-sm transition-all duration-200">
             Appointments
         </button>
-        <button @click="tab = 'tickets'" 
+        <button @click="setTab('tickets')" 
                 :class="tab === 'tickets' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500'" 
                 class="px-8 py-2.5 rounded-xl font-bold text-sm transition-all duration-200">
             Support History
         </button>
         @if(auth()->user()->role === 'patient')
-            <button @click="tab = 'profile'" 
+            <button @click="setTab('profile')" 
                     :class="tab === 'profile' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500'" 
                     class="px-8 py-2.5 rounded-xl font-bold text-sm transition-all duration-200">
                 Update Profile
