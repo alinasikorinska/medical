@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
 
         // Core settings shown across homepage/footer/contact logic.
         Setting::updateOrCreate(['key' => 'clinic_name'], ['value' => 'MediCare Demo Clinic']);
-        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'support@medical.local']);
+        Setting::updateOrCreate(['key' => 'contact_email'], ['value' => 'medical.localclinic@gmail.com']);
         Setting::updateOrCreate(['key' => 'contact_phone'], ['value' => '+1 (555) 010-2026']);
         Setting::updateOrCreate(['key' => 'clinic_description'], ['value' => 'Demo medical platform for appointments and support tickets.']);
 
