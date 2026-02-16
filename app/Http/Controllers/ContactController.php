@@ -14,8 +14,8 @@ class ContactController extends Controller
         try {
             $data = $request->validate([
                 'name' => 'required|string|max:255',
-                'email' => 'required|email',
-                'message' => 'required'
+                'email' => 'required|email|max:255',
+                'message' => 'required|string|max:5000'
             ]);
 
             // Use only configured clinic contact email.

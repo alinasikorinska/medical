@@ -55,7 +55,7 @@ public function updateProfile(Request $request)
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'surname' => 'required|string|max:255',
-        'phone' => 'required|string|max:50|unique:users,phone,' . $user->id,
+        'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $user->id],
         'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
     ]);
 

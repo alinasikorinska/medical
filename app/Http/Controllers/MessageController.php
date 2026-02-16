@@ -11,7 +11,7 @@ class MessageController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'body' => 'required|string',
+            'body' => 'required|string|max:4000',
             'ticket_id' => 'nullable|integer|exists:tickets,id',
         ]);
 

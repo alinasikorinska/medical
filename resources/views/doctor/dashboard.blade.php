@@ -32,7 +32,7 @@
         <form action="{{ route('doctor.dashboard') }}" method="GET" class="bg-white rounded-2xl border border-gray-100 p-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Search Patient</label>
-                <input type="text" name="search" value="{{ request('search') }}"
+                <input type="text" name="search" value="{{ request('search') }}" maxlength="255"
                        placeholder="Name, email or phone..."
                        class="w-full rounded-xl border-gray-200 text-sm">
             </div>
@@ -67,7 +67,7 @@
                     <form action="{{ route('doctor.appointments.comment', $appointment->id) }}" method="POST" class="space-y-2">
                         @csrf
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Doctor Comment</label>
-                        <textarea name="doctor_comments" rows="3" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Write your comment for this appointment...">{{ old('doctor_comments', $appointment->doctor_comments) }}</textarea>
+                        <textarea name="doctor_comments" rows="3" maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Write your comment for this appointment...">{{ old('doctor_comments', $appointment->doctor_comments) }}</textarea>
                         <div class="flex justify-end">
                             <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">
                                 Save Comment

@@ -107,7 +107,7 @@
                                     <option value="1">1 Star ★</option>
                                 </select>
                             </div>
-                            <textarea name="comment" required rows="3" 
+                            <textarea name="comment" required rows="3" maxlength="500"
                                 class="w-full border-none rounded-2xl p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500 mb-4" 
                                 placeholder="How was your visit?"></textarea>
                             <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold text-sm hover:bg-blue-700 transition">
@@ -197,14 +197,14 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Patient Details</label>
-                        <input type="text" name="patient_name" required class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Full Name">
-                        <input type="email" name="patient_email" required class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Email Address">
-                        <input type="tel" name="patient_phone" required class="w-full border-gray-200 rounded-xl p-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Phone Number">
+                        <input type="text" name="patient_name" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Full Name">
+                        <input type="email" name="patient_email" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Email Address">
+                        <input type="tel" name="patient_phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full border-gray-200 rounded-xl p-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Phone Number">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Notes / Complaints (Optional)</label>
-                        <textarea name="notes" rows="3" class="w-full border-gray-200 rounded-xl p-3 bg-white focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tell the doctor your symptoms, concerns, or preferences...">{{ old('notes') }}</textarea>
+                        <textarea name="notes" rows="3" maxlength="2000" class="w-full border-gray-200 rounded-xl p-3 bg-white focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tell the doctor your symptoms, concerns, or preferences...">{{ old('notes') }}</textarea>
                     </div>
 
                     <div class="pt-4">

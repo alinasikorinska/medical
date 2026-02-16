@@ -33,19 +33,19 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Clinic Name</label>
-                    <input type="text" name="clinic_name" required class="w-full rounded-xl border-gray-200 text-sm"
+                    <input type="text" name="clinic_name" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm"
                            value="{{ old('clinic_name', $settings['clinic_name'] ?? 'Clinic+') }}">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Contact Email</label>
-                    <input type="email" name="contact_email" required class="w-full rounded-xl border-gray-200 text-sm"
+                    <input type="email" name="contact_email" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm"
                            value="{{ old('contact_email', $settings['contact_email'] ?? 'support@medical.local') }}">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Contact Phone</label>
-                    <input type="text" name="contact_phone" required class="w-full rounded-xl border-gray-200 text-sm"
+                    <input type="text" name="contact_phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full rounded-xl border-gray-200 text-sm"
                            value="{{ old('contact_phone', $settings['contact_phone'] ?? '+1 (234) 567-890') }}">
                 </div>
 

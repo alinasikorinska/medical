@@ -34,7 +34,7 @@
         <form action="{{ route('admin.appointments') }}" method="GET" class="bg-white rounded-2xl border border-gray-100 p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Search User</label>
-                <input type="text" name="search" value="{{ request('search') }}"
+                <input type="text" name="search" value="{{ request('search') }}" maxlength="255"
                        placeholder="Name, email or phone..."
                        class="w-full rounded-xl border-gray-200 text-sm">
             </div>
@@ -170,16 +170,16 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Full Name</label>
-                <input id="add-patient-name" type="text" name="full_name" required class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. John Doe">
+                <input id="add-patient-name" type="text" name="full_name" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. John Doe">
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Email</label>
-                    <input id="add-patient-email" type="email" name="email" required class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. john@example.com">
+                    <input id="add-patient-email" type="email" name="email" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. john@example.com">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Phone</label>
-                    <input id="add-patient-phone" type="tel" name="phone" required class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. +1234567890">
+                    <input id="add-patient-phone" type="tel" name="phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. +1234567890">
                 </div>
             </div>
 

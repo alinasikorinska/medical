@@ -43,7 +43,7 @@
             </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Search</label>
-                <input type="text" name="search" value="{{ $search }}" placeholder="Name, surname, email or phone" class="w-full rounded-xl border-gray-200 text-sm">
+                <input type="text" name="search" value="{{ $search }}" maxlength="255" placeholder="Name, surname, email or phone" class="w-full rounded-xl border-gray-200 text-sm">
             </div>
             <div class="md:col-span-4 flex gap-2">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">Apply Filters</button>
@@ -141,7 +141,7 @@
                             <input type="hidden" name="status" value="{{ $status }}">
                             <input type="hidden" name="assignment" value="{{ $assignment }}">
                             <input type="hidden" name="search" value="{{ $search }}">
-                            <textarea id="admin-reply-body" name="body" rows="3" required class="w-full rounded-xl border-gray-200 text-sm" placeholder="Type admin reply..."></textarea>
+                            <textarea id="admin-reply-body" name="body" rows="3" required maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Type admin reply..."></textarea>
                             <div class="flex justify-end">
                                 <button id="admin-reply-submit" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">
                                     Send Reply

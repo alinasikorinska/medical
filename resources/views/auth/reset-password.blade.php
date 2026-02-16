@@ -20,21 +20,21 @@
 
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Email Address</label>
-                <input type="email" name="email" value="{{ old('email', $email) }}" required
+                <input type="email" name="email" value="{{ old('email', $email) }}" required maxlength="255"
                        class="w-full border-gray-200 rounded-2xl p-4 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"
                        placeholder="name@example.com">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">New Password</label>
-                <input type="password" name="password" required
+                <input type="password" name="password" required minlength="8" maxlength="255"
                        class="w-full border-gray-200 rounded-2xl p-4 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"
                        placeholder="Enter new password">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Confirm Password</label>
-                <input type="password" name="password_confirmation" required
+                <input type="password" name="password_confirmation" required minlength="8" maxlength="255"
                        class="w-full border-gray-200 rounded-2xl p-4 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"
                        placeholder="Confirm new password">
             </div>

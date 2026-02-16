@@ -33,7 +33,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
-            'phone' => 'required|string|max:50|unique:users,phone,' . $admin->id,
+            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $admin->id],
             'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
         ]);
 
@@ -233,7 +233,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'full_name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:50',
+            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/'],
             'doctor_id' => 'required|integer|exists:users,id',
             'appointment_date' => 'required|date_format:Y-m-d',
             'appointment_time' => 'required|date_format:H:i',

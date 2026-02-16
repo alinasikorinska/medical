@@ -31,7 +31,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'phone' => 'required|string|unique:users',
+            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users'],
             'password' => 'required|string|min:8|confirmed',
             'captcha_answer' => 'required|string|max:20',
             'website' => 'nullable|string|max:0',
@@ -64,8 +64,8 @@ public function login(Request $request)
 {
     // 1. Validate the input
     $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required'],
+        'email' => ['required', 'email', 'max:255'],
+        'password' => ['required', 'string', 'max:255'],
     ]);
 
     // 2. Try to log the user in
@@ -117,7 +117,7 @@ public function login(Request $request)
     public function sendResetLinkEmail(Request $request)
     {
         $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'email', 'max:255'],
         ]);
 
         $status = Password::sendResetLink(
@@ -145,8 +145,8 @@ public function login(Request $request)
     {
         $request->validate([
             'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', 'min:8'],
+            'email' => ['required', 'email', 'max:255'],
+            'password' => ['required', 'confirmed', 'min:8', 'max:255'],
         ]);
 
         $status = Password::reset(

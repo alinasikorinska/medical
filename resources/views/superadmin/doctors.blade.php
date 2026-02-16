@@ -33,12 +33,12 @@
             <form action="{{ route('superadmin.doctors.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" name="name" required placeholder="First name" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="surname" required placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="phone" required placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
-                    <input type="email" name="email" required placeholder="Email" class="rounded-xl border-gray-200 text-sm">
-                    <input type="password" name="password" required placeholder="Password" class="rounded-xl border-gray-200 text-sm">
-                    <input type="password" name="password_confirmation" required placeholder="Confirm password" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="name" required maxlength="255" placeholder="First name" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="surname" required maxlength="255" placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
+                    <input type="email" name="email" required maxlength="255" placeholder="Email" class="rounded-xl border-gray-200 text-sm">
+                    <input type="password" name="password" required minlength="8" maxlength="255" placeholder="Password" class="rounded-xl border-gray-200 text-sm">
+                    <input type="password" name="password_confirmation" required minlength="8" maxlength="255" placeholder="Confirm password" class="rounded-xl border-gray-200 text-sm">
                     <input type="number" min="0" max="80" name="experience_years" required placeholder="Experience years" class="rounded-xl border-gray-200 text-sm">
                     <input type="number" step="0.01" min="0" name="price_per_visit" required placeholder="Price per visit" class="rounded-xl border-gray-200 text-sm">
                     <input type="number" min="5" max="240" name="slot_duration_minutes" required placeholder="Slot duration (min)" class="rounded-xl border-gray-200 text-sm">
@@ -47,7 +47,7 @@
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Profile Picture</label>
                     <input type="file" name="profile_picture" accept=".jpg,.jpeg,.png,.webp,.avif" class="text-sm">
                 </div>
-                <textarea name="bio" rows="3" placeholder="Bio..." class="w-full rounded-xl border-gray-200 text-sm"></textarea>
+                <textarea name="bio" rows="3" maxlength="4000" placeholder="Bio..." class="w-full rounded-xl border-gray-200 text-sm"></textarea>
 
                 <div>
                     <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Specialties</p>
@@ -64,7 +64,7 @@
                             <input type="checkbox" name="use_new_specialty" value="1" class="rounded border-gray-300 text-blue-600">
                             + New Specialty
                         </label>
-                        <input type="text" name="new_specialty_name" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
+                        <input type="text" name="new_specialty_name" maxlength="100" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
                     </div>
                 </div>
 
@@ -128,12 +128,12 @@
                     <form action="{{ route('superadmin.doctors.update', $doctor->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" name="name" value="{{ $doctor->name }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="surname" value="{{ $doctor->surname }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="phone" value="{{ $doctor->phone }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="email" name="email" value="{{ $doctor->email }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="password" name="password" placeholder="New password (optional)" class="rounded-xl border-gray-200 text-sm">
-                            <input type="password" name="password_confirmation" placeholder="Confirm new password" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="name" value="{{ $doctor->name }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="surname" value="{{ $doctor->surname }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="phone" value="{{ $doctor->phone }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="rounded-xl border-gray-200 text-sm">
+                            <input type="email" name="email" value="{{ $doctor->email }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="password" name="password" minlength="8" maxlength="255" placeholder="New password (optional)" class="rounded-xl border-gray-200 text-sm">
+                            <input type="password" name="password_confirmation" minlength="8" maxlength="255" placeholder="Confirm new password" class="rounded-xl border-gray-200 text-sm">
                             <input type="number" min="0" max="80" name="experience_years" value="{{ $profile->experience_years ?? 0 }}" required class="rounded-xl border-gray-200 text-sm">
                             <input type="number" step="0.01" min="0" name="price_per_visit" value="{{ $profile->price_per_visit ?? 0 }}" required class="rounded-xl border-gray-200 text-sm">
                             <input type="number" min="5" max="240" name="slot_duration_minutes" value="{{ $profile->slot_duration_minutes ?? 30 }}" required class="rounded-xl border-gray-200 text-sm">
@@ -142,7 +142,7 @@
                             <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Profile Picture</label>
                             <input type="file" name="profile_picture" accept=".jpg,.jpeg,.png,.webp,.avif" class="text-sm">
                         </div>
-                        <textarea name="bio" rows="3" class="w-full rounded-xl border-gray-200 text-sm">{{ $profile->bio ?? '' }}</textarea>
+                        <textarea name="bio" rows="3" maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm">{{ $profile->bio ?? '' }}</textarea>
 
                         <div>
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Specialties</p>
@@ -159,7 +159,7 @@
                                     <input type="checkbox" name="use_new_specialty" value="1" class="rounded border-gray-300 text-blue-600">
                                     + New Specialty
                                 </label>
-                                <input type="text" name="new_specialty_name" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
+                                <input type="text" name="new_specialty_name" maxlength="100" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
                             </div>
                         </div>
 

@@ -33,12 +33,12 @@
             <form action="{{ route('superadmin.admins.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" name="name" required placeholder="First name" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="surname" required placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="phone" required placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
-                    <input type="email" name="email" required placeholder="Email" class="rounded-xl border-gray-200 text-sm">
-                    <input type="password" name="password" required placeholder="Password" class="rounded-xl border-gray-200 text-sm">
-                    <input type="password" name="password_confirmation" required placeholder="Confirm password" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="name" required maxlength="255" placeholder="First name" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="surname" required maxlength="255" placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
+                    <input type="email" name="email" required maxlength="255" placeholder="Email" class="rounded-xl border-gray-200 text-sm">
+                    <input type="password" name="password" required minlength="8" maxlength="255" placeholder="Password" class="rounded-xl border-gray-200 text-sm">
+                    <input type="password" name="password_confirmation" required minlength="8" maxlength="255" placeholder="Confirm password" class="rounded-xl border-gray-200 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Profile Picture</label>
@@ -82,12 +82,12 @@
                     <form action="{{ route('superadmin.admins.update', $admin->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" name="name" value="{{ $admin->name }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="surname" value="{{ $admin->surname }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="phone" value="{{ $admin->phone }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="email" name="email" value="{{ $admin->email }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="password" name="password" placeholder="New password (optional)" class="rounded-xl border-gray-200 text-sm">
-                            <input type="password" name="password_confirmation" placeholder="Confirm new password" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="name" value="{{ $admin->name }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="surname" value="{{ $admin->surname }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="phone" value="{{ $admin->phone }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="rounded-xl border-gray-200 text-sm">
+                            <input type="email" name="email" value="{{ $admin->email }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="password" name="password" minlength="8" maxlength="255" placeholder="New password (optional)" class="rounded-xl border-gray-200 text-sm">
+                            <input type="password" name="password_confirmation" minlength="8" maxlength="255" placeholder="Confirm new password" class="rounded-xl border-gray-200 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Profile Picture</label>

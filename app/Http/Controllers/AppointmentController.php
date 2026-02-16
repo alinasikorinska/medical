@@ -23,11 +23,11 @@ class AppointmentController extends Controller
 {
     $request->validate([
         'patient_name' => 'required|string|max:255',
-        'patient_email' => 'required|email',
-        'patient_phone' => 'required|string',
+        'patient_email' => 'required|email|max:255',
+        'patient_phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/'],
         'notes' => 'nullable|string|max:2000',
         'appointment_date' => 'required|date',
-        'appointment_time' => 'required',
+        'appointment_time' => 'required|date_format:H:i',
     ]);
 
     $dateTime = Carbon::parse($request->appointment_date . ' ' . $request->appointment_time);

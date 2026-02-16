@@ -50,17 +50,17 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="name" class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">First Name</label>
-                        <input id="name" name="name" type="text" value="{{ old('name', auth()->user()->name) }}" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <input id="name" name="name" type="text" value="{{ old('name', auth()->user()->name) }}" required maxlength="255" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
                     <div>
                         <label for="surname" class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Surname</label>
-                        <input id="surname" name="surname" type="text" value="{{ old('surname', auth()->user()->surname) }}" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <input id="surname" name="surname" type="text" value="{{ old('surname', auth()->user()->surname) }}" required maxlength="255" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label for="phone" class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Phone</label>
-                    <input id="phone" name="phone" type="text" value="{{ old('phone', auth()->user()->phone) }}" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <input id="phone" name="phone" type="text" value="{{ old('phone', auth()->user()->phone) }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
 
                 <div>

@@ -63,15 +63,15 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">First Name</label>
-                        <input type="text" name="name" value="{{ old('name', $doctor->name) }}" required class="w-full rounded-xl border-gray-200 text-sm">
+                        <input type="text" name="name" value="{{ old('name', $doctor->name) }}" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Surname</label>
-                        <input type="text" name="surname" value="{{ old('surname', $doctor->surname) }}" required class="w-full rounded-xl border-gray-200 text-sm">
+                        <input type="text" name="surname" value="{{ old('surname', $doctor->surname) }}" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Phone</label>
-                        <input type="text" name="phone" value="{{ old('phone', $doctor->phone) }}" required class="w-full rounded-xl border-gray-200 text-sm">
+                        <input type="text" name="phone" value="{{ old('phone', $doctor->phone) }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full rounded-xl border-gray-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Email (Locked)</label>
@@ -86,7 +86,7 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Bio</label>
-                        <textarea name="bio" rows="4" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Short doctor bio...">{{ old('bio', $doctor->doctorProfile->bio) }}</textarea>
+                        <textarea name="bio" rows="4" maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Short doctor bio...">{{ old('bio', $doctor->doctorProfile->bio) }}</textarea>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -167,7 +167,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Reason (optional)</label>
-                    <textarea name="reason" rows="3" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Briefly describe why you need time off...">{{ old('reason') }}</textarea>
+                    <textarea name="reason" rows="3" maxlength="2000" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Briefly describe why you need time off...">{{ old('reason') }}</textarea>
                 </div>
                 <div class="flex justify-end">
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">

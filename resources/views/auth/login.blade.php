@@ -22,7 +22,7 @@
 
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Email Address</label>
-                <input type="email" name="email" value="{{ old('email') }}" required autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"
+                <input type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"
                        class="w-full border-gray-200 rounded-2xl p-4 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"
                        placeholder="name@example.com">
             </div>
@@ -33,7 +33,7 @@
                     <a href="{{ route('password.request') }}" class="text-xs font-bold text-blue-600 hover:underline">Forgot?</a>
                 </div>
                 <div class="relative">
-                    <input id="password" type="password" name="password" required autocomplete="new-password" readonly data-lpignore="true" data-form-type="other"
+                    <input id="password" type="password" name="password" required maxlength="255" autocomplete="new-password" readonly data-lpignore="true" data-form-type="other"
                            class="w-full border-gray-200 rounded-2xl p-4 pr-12 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"
                            placeholder="Enter password">
                     <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 px-4 text-gray-400 hover:text-gray-600" aria-label="Show password">
