@@ -1,0 +1,141 @@
+<?php
+
+// app/Http/Controllers/AppointmentController.php
+namespace App\Http\Controllers;
+
+use App\Models\Setting;
+use App\Mail\AppointmentBookedMail;
+use App\Mail\AppointmentCancelledMail;
+use App\Services\DoctorAvailabilityService;
+use Illuminate\Support\Facades\Mail;
+use App\Models\Appointment;
+use App\Models\User; // Add this
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+
+class AppointmentController extends Controller
+{
+    public function __construct(private DoctorAvailabilityService $availabilityService)
+    {
+    }
+
+    public function store(Request $request, $doctorId)
+{
+    $request->validate([
+        'patient_name' => 'required|string|max:255',
+        'patient_email' => 'required|email',
+        'patient_phone' => 'required|string',
+        'notes' => 'nullable|string|max:2000',
+        'appointment_date' => 'required|date',
+        'appointment_time' => 'required',
+    ]);
+
+    $dateTime = Carbon::parse($request->appointment_date . ' ' . $request->appointment_time);
+    $doctor = User::findOrFail($doctorId);
+
+    $availableSlots = $this->availabilityService->getAvailableSlots($doctor, $request->appointment_date);
+    if (!in_array($request->appointment_time, $availableSlots, true)) {
+        return back()
+            ->withErrors(['appointment_time' => 'Selected slot is not available anymore. Please pick another one.'])
+            ->withInput();
+    }
+
+    // Create the record
+    $appointment = Appointment::create([
+        'user_id' => auth()->id(),
+        'doctor_id' => $doctorId,
+        'full_name' => $request->patient_name,
+        'email' => $request->patient_email,
+        'phone' => $request->patient_phone,
+        'notes' => $request->notes,
+        'appointment_date' => $dateTime,
+        'status' => 'created',
+    ]);
+
+    // PREPARE MAIL DATA
+    $mailData = [
+        'doctor_name' => $doctor->name . ' ' . $doctor->surname,
+        'patient_name' => $request->patient_name,
+        'patient_email' => $request->patient_email,
+        'patient_phone' => $request->patient_phone,
+        'date' => $request->appointment_date,
+        'time' => $request->appointment_time,
+    ];
+
+    $mailWarnings = [];
+    // SEND EMAILS
+    $adminEmail = Setting::where('key', 'contact_email')->value('value');
+    if (!$adminEmail) {
+        $mailWarnings[] = 'Clinic contact email is not configured, so admin notification was not sent.';
+    } else {
+        try {
+            Mail::to($adminEmail)->send(new AppointmentBookedMail($mailData));
+        } catch (\Exception $e) {
+            $mailWarnings[] = 'Appointment saved, but admin notification email could not be sent.';
+        }
+    }
+
+    try {
+        Mail::to($request->patient_email)->send(new AppointmentBookedMail($mailData));
+    } catch (\Exception $e) {
+        $mailWarnings[] = 'Appointment saved, but patient confirmation email could not be sent.';
+    }
+
+    $response = back()->with('success', 'Your appointment has been requested successfully!');
+    if (!empty($mailWarnings)) {
+        $response->with('warning', implode(' ', $mailWarnings));
+    }
+    return $response;
+}
+    
+public function getAvailableSlots(Request $request, $doctorId)
+{
+    $date = $request->date;
+    $excludeAppointmentId = $request->query('exclude_appointment') ? (int) $request->query('exclude_appointment') : null;
+    $doctor = User::with('doctorProfile')->findOrFail($doctorId);
+    $slots = $this->availabilityService->getAvailableSlots($doctor, (string) $date, $excludeAppointmentId);
+    return response()->json($slots);
+}
+ // <--- ADD THIS AT THE TOP
+
+public function cancel(Appointment $appointment)
+{
+    if ($appointment->user_id !== auth()->id()) {
+        abort(403);
+    }
+
+    $appointment->update(['status' => 'cancelled']);
+
+    $mailData = [
+        'doctor_name'    => $appointment->doctor->name . ' ' . $appointment->doctor->surname,
+        'patient_name'   => $appointment->full_name,
+        'patient_email'  => $appointment->email,
+        'date'           => $appointment->appointment_date->format('d M Y'),
+        'time'           => $appointment->appointment_date->format('H:i A'),
+    ];
+
+    $mailWarnings = [];
+    $adminEmail = \App\Models\Setting::where('key', 'contact_email')->value('value');
+    if (!$adminEmail) {
+        $mailWarnings[] = 'Clinic contact email is not configured, so admin cancellation notification was not sent.';
+    } else {
+        try {
+            Mail::to($adminEmail)->send(new AppointmentCancelledMail($mailData));
+        } catch (\Exception $e) {
+            $mailWarnings[] = 'Appointment was cancelled, but admin notification email could not be sent.';
+        }
+    }
+
+    try {
+        Mail::to($appointment->email)->send(new AppointmentCancelledMail($mailData));
+    } catch (\Exception $e) {
+        $mailWarnings[] = 'Appointment was cancelled, but patient cancellation email could not be sent.';
+    }
+
+    $response = redirect()->route('dashboard')->with('success', 'Appointment cancelled successfully.');
+    if (!empty($mailWarnings)) {
+        $response->with('warning', implode(' ', $mailWarnings));
+    }
+    return $response;
+}
+}
