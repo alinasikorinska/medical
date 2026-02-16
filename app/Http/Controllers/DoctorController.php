@@ -68,7 +68,7 @@ class DoctorController extends Controller
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $doctor->id],
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
             'bio' => 'nullable|string|max:4000',
             'experience_years' => 'required|integer|min:0|max:80',
             'price_per_visit' => 'required|numeric|min:0|max:999999.99',

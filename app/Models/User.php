@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -35,6 +36,10 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+    ];
+
+    protected $appends = [
+        'profile_picture_url',
     ];
 
     /**
@@ -79,5 +84,30 @@ public function averageRating()
 public function appointments()
 {
     return $this->hasMany(Appointment::class);
+}
+
+public function getProfilePictureUrlAttribute(): ?string
+{
+    $value = (string) ($this->profile_picture ?? '');
+    if ($value === '') {
+        return null;
+    }
+
+    if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+        return $value;
+    }
+
+    $normalized = ltrim(str_replace('\\', '/', $value), '/');
+    if (str_starts_with($normalized, 'storage/')) {
+        $normalized = substr($normalized, strlen('storage/'));
+    }
+    if (str_starts_with($normalized, 'app/public/')) {
+        $normalized = substr($normalized, strlen('app/public/'));
+    }
+    if (str_starts_with($normalized, 'storage/app/public/')) {
+        $normalized = substr($normalized, strlen('storage/app/public/'));
+    }
+
+    return Storage::disk('public')->url($normalized);
 }
 }

@@ -97,7 +97,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone'],
             'password' => 'required|string|min:8|confirmed',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
             'bio' => 'nullable|string|max:4000',
             'experience_years' => 'required|integer|min:0|max:80',
             'price_per_visit' => 'required|numeric|min:0|max:999999.99',
@@ -157,7 +157,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $doctor->id,
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $doctor->id],
             'password' => 'nullable|string|min:8|confirmed',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
             'bio' => 'nullable|string|max:4000',
             'experience_years' => 'required|integer|min:0|max:80',
             'price_per_visit' => 'required|numeric|min:0|max:999999.99',
@@ -234,7 +234,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone'],
             'password' => 'required|string|min:8|confirmed',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
         ]);
 
         $adminData = [
@@ -269,7 +269,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $admin->id,
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $admin->id],
             'password' => 'nullable|string|min:8|confirmed',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
         ]);
 
         $adminData = [
@@ -365,7 +365,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $superAdmin->id,
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $superAdmin->id],
             'password' => 'nullable|string|min:8|confirmed',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
         ]);
 
         $data = [

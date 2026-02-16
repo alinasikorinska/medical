@@ -41,8 +41,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function senderAvatarUrl(sender) {
-        if (!sender || !sender.profile_picture) return null;
-        const normalizedPath = String(sender.profile_picture).replaceAll('\\', '/');
+        if (!sender) return null;
+        if (sender.profile_picture_url) return String(sender.profile_picture_url);
+        if (!sender.profile_picture) return null;
+        const normalizedPath = String(sender.profile_picture).replaceAll('\\', '/').replace(/^\/+/, '').replace(/^storage\//, '');
         return `/storage/${normalizedPath}`;
     }
 
@@ -125,8 +127,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const admin = ticket.admin;
         const fullName = `${admin.name ?? ''} ${admin.surname ?? ''}`.trim() || 'Support Agent';
         const initials = (String(admin.name || '').charAt(0) + String(admin.surname || '').charAt(0)).toUpperCase() || 'A';
-        const normalizedAvatarPath = admin.profile_picture ? String(admin.profile_picture).replaceAll('\\', '/') : '';
-        const avatarUrl = normalizedAvatarPath ? `/storage/${normalizedAvatarPath}` : null;
+        const normalizedAvatarPath = admin.profile_picture ? String(admin.profile_picture).replaceAll('\\', '/').replace(/^\/+/, '').replace(/^storage\//, '') : '';
+        const avatarUrl = admin.profile_picture_url ? String(admin.profile_picture_url) : (normalizedAvatarPath ? `/storage/${normalizedAvatarPath}` : null);
 
         ticketAgentInfo.innerHTML = `
             <div class="flex items-center gap-2">

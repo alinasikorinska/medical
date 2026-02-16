@@ -186,7 +186,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function openAddModal() {
         if (!addModal || !addForm || !addDate || !addTime) return;
-        addForm.reset();
+        const preserveValues = addModal.dataset.openOnLoad === '1';
+        if (!preserveValues) {
+            addForm.reset();
+        }
         addTime.innerHTML = '<option value="">Select doctor and date</option>';
         addDate.disabled = true;
         addTime.disabled = true;
@@ -292,5 +295,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (addTime) addTime.disabled = true;
             }
         });
+    }
+
+    if (addModal && addModal.dataset.openOnLoad === '1') {
+        openAddModal();
+        if (addDoctor?.value) {
+            initAddDatePicker();
+            if (addDate?.value) {
+                loadAddSlots();
+            }
+        }
     }
 });

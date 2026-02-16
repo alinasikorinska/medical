@@ -34,7 +34,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $admin->id],
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:4096',
+            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
         ]);
 
         if ($request->hasFile('profile_picture')) {

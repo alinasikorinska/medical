@@ -27,7 +27,11 @@
 
         @if($errors->any())
             <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {{ $errors->first() }}
+                <ul class="list-disc pl-5 space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -160,7 +164,7 @@
 </div>
 
 {{-- Add Modal --}}
-<div id="add-appointment-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+<div id="add-appointment-modal" data-open-on-load="{{ $errors->any() && old('full_name') ? '1' : '0' }}" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-xl">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 class="text-lg font-bold text-gray-900">Add New Appointment</h3>
@@ -170,16 +174,16 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Full Name</label>
-                <input id="add-patient-name" type="text" name="full_name" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. John Doe">
+                <input id="add-patient-name" type="text" name="full_name" value="{{ old('full_name') }}" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. John Doe">
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Email</label>
-                    <input id="add-patient-email" type="email" name="email" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. john@example.com">
+                    <input id="add-patient-email" type="email" name="email" value="{{ old('email') }}" required maxlength="255" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. john@example.com">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Phone</label>
-                    <input id="add-patient-phone" type="tel" name="phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. +1234567890">
+                    <input id="add-patient-phone" type="tel" name="phone" value="{{ old('phone') }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full rounded-xl border-gray-200 text-sm" placeholder="e.g. +1234567890">
                 </div>
             </div>
 
@@ -189,6 +193,7 @@
                     <option value="">Select a doctor</option>
                     @foreach($doctors as $doc)
                         <option value="{{ $doc->id }}"
+                                {{ (string) old('doctor_id') === (string) $doc->id ? 'selected' : '' }}
                                 data-working-days='@json(array_keys($doc->doctorProfile->working_days ?? []), JSON_HEX_APOS | JSON_HEX_QUOT)'
                                 data-blocked-dates='@json($doctorBlockedDatesMap[$doc->id] ?? [], JSON_HEX_APOS | JSON_HEX_QUOT)'>
                             Dr. {{ $doc->name }} {{ $doc->surname }}
@@ -200,7 +205,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Date</label>
-                    <input id="add-date" type="text" name="appointment_date" required placeholder="Select a date" class="w-full rounded-xl border-gray-200 text-sm bg-white" disabled>
+                    <input id="add-date" type="text" name="appointment_date" value="{{ old('appointment_date') }}" required placeholder="Select a date" class="w-full rounded-xl border-gray-200 text-sm bg-white" disabled>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Time Slot</label>
@@ -213,11 +218,11 @@
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Status</label>
                 <select id="add-status" name="status" required class="w-full rounded-xl border-gray-200 text-sm">
-                    <option value="created">created</option>
-                    <option value="pending">pending</option>
-                    <option value="unpaid">unpaid</option>
-                    <option value="confirmed">confirmed</option>
-                    <option value="cancelled">cancelled</option>
+                    <option value="created" {{ old('status') === 'created' ? 'selected' : '' }}>created</option>
+                    <option value="pending" {{ old('status') === 'pending' ? 'selected' : '' }}>pending</option>
+                    <option value="unpaid" {{ old('status') === 'unpaid' ? 'selected' : '' }}>unpaid</option>
+                    <option value="confirmed" {{ old('status') === 'confirmed' ? 'selected' : '' }}>confirmed</option>
+                    <option value="cancelled" {{ old('status') === 'cancelled' ? 'selected' : '' }}>cancelled</option>
                 </select>
             </div>
 

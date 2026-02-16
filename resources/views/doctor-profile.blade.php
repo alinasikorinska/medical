@@ -19,7 +19,7 @@
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 mb-8">
         <div class="flex flex-col md:flex-row items-center gap-8">
             <div class="relative">
-                <img src="{{ $doctor->profile_picture ? asset('storage/' . str_replace('\\', '/', $doctor->profile_picture)) : 'https://ui-avatars.com/api/?name='.urlencode($doctor->name).'&background=random' }}"
+                <img src="{{ $doctor->profile_picture_url ?: 'https://ui-avatars.com/api/?name='.urlencode($doctor->name).'&background=random' }}"
                      onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($doctor->name . ' ' . $doctor->surname) }}&background=e2e8f0&color=1e293b&size=512';"
                      class="w-48 h-48 rounded-2xl object-cover shadow-lg border-4 border-white">
                 <div class="absolute -bottom-2 -right-2 bg-green-500 w-6 h-6 rounded-full border-4 border-white" title="Available for booking"></div>
@@ -129,7 +129,7 @@
                 <div class="flex items-center">
                     @php
                         $reviewUser = $review->user;
-                        $avatarPath = $reviewUser->profile_picture ? asset('storage/' . str_replace('\\', '/', $reviewUser->profile_picture)) : null;
+                        $avatarPath = $reviewUser->profile_picture_url;
                         $initials = strtoupper(
                             substr($reviewUser->name ?? '', 0, 1) .
                             substr($reviewUser->surname ?? '', 0, 1)

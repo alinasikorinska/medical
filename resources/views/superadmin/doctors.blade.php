@@ -103,7 +103,7 @@
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
                             @php
-                                $avatarPath = $doctor->profile_picture ? asset('storage/' . str_replace('\\', '/', $doctor->profile_picture)) : null;
+                                $avatarPath = $doctor->profile_picture_url;
                                 $initials = strtoupper(substr($doctor->name ?? '', 0, 1) . substr($doctor->surname ?? '', 0, 1));
                                 if ($initials === '') { $initials = 'D'; }
                             @endphp

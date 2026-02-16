@@ -57,7 +57,7 @@
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
                             @php
-                                $avatarPath = $admin->profile_picture ? asset('storage/' . str_replace('\\', '/', $admin->profile_picture)) : null;
+                                $avatarPath = $admin->profile_picture_url;
                                 $initials = strtoupper(substr($admin->name ?? '', 0, 1) . substr($admin->surname ?? '', 0, 1));
                                 if ($initials === '') { $initials = 'A'; }
                             @endphp

@@ -33,8 +33,8 @@
                 @csrf
 
                 <div class="flex items-center gap-4">
-                    @if(auth()->user()->profile_picture)
-                        <img src="{{ asset('storage/' . str_replace('\\', '/', auth()->user()->profile_picture)) }}" alt="Profile picture" class="w-16 h-16 rounded-2xl object-cover border border-gray-200">
+                    @if(auth()->user()->profile_picture_url)
+                        <img src="{{ auth()->user()->profile_picture_url }}" alt="Profile picture" class="w-16 h-16 rounded-2xl object-cover border border-gray-200">
                     @else
                         <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 font-bold flex items-center justify-center border border-blue-100">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}

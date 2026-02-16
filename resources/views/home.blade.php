@@ -79,9 +79,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
             @forelse($doctors as $doctor)
                 @php
-                    $doctorImage = $doctor->profile_picture
-                        ? asset('storage/' . str_replace('\\', '/', $doctor->profile_picture))
-                        : 'https://ui-avatars.com/api/?name=' . urlencode('Dr. ' . trim(($doctor->name ?? '') . ' ' . ($doctor->surname ?? ''))) . '&background=e2e8f0&color=1e293b&size=512';
+                    $doctorImage = $doctor->profile_picture_url
+                        ?: 'https://ui-avatars.com/api/?name=' . urlencode('Dr. ' . trim(($doctor->name ?? '') . ' ' . ($doctor->surname ?? ''))) . '&background=e2e8f0&color=1e293b&size=512';
                     $fallbackImage = 'https://ui-avatars.com/api/?name=' . urlencode('Dr. ' . trim(($doctor->name ?? '') . ' ' . ($doctor->surname ?? ''))) . '&background=e2e8f0&color=1e293b&size=512';
                 @endphp
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
