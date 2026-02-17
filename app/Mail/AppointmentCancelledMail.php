@@ -24,7 +24,7 @@ class AppointmentCancelledMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.appointment_cancelled', // We will create this view next
+            view: 'emails.appointment_cancelled',
         );
     }
 }

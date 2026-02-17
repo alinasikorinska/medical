@@ -13,12 +13,10 @@ class AppServiceProvider extends ServiceProvider
     {
         try {
             if (Schema::hasTable('settings')) {
-                // This grabs all settings as an array: ['clinic_name' => 'Zenith...', 'contact_email' => '...']
                 $settings = Setting::pluck('value', 'key')->all();
                 View::share('siteSettings', $settings);
             }
         } catch (\Exception $e) {
-            // Just share an empty array if the DB isn't ready yet
             View::share('siteSettings', []);
         }
     }

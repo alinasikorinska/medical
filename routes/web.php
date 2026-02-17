@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
-use App\Http\Controllers\HomeController; // <--- CRITICAL IMPORT
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController; 
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\AppointmentController;
@@ -17,16 +17,12 @@ use App\Http\Controllers\SuperAdminController;
 
 
 
-// Homepage
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Login Page
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
-// ... existing routes
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-// Register Page
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -72,9 +68,7 @@ Route::post('/email/verification-notification', function (Request $request) {
     return back()->with('status', 'Verification link sent.');
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
-// The logic route
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
-// Dummy Dashboard (So the button in the header works)
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
     ->name('dashboard');
@@ -111,19 +105,16 @@ Route::get('/tickets/{ticket}/thread', [MessageController::class, 'thread'])->mi
 Route::post('/tickets/{ticket}/close', [MessageController::class, 'closeTicket'])->middleware('auth')->name('tickets.close');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    // The main dashboard
     Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
     Route::post('/profile', [AdminController::class, 'updateProfile'])->name('profile.update');
     
-    // Message/Ticket Management
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
     Route::post('/tickets/{ticket}/assign', [AdminController::class, 'assign'])->name('messages.assign');
     Route::post('/tickets/{ticket}/unassign', [AdminController::class, 'unassign'])->name('messages.unassign');
     Route::post('/tickets/{ticket}/reply', [AdminController::class, 'reply'])->name('messages.reply');
     Route::post('/tickets/{ticket}/close', [AdminController::class, 'closeTicket'])->name('messages.close');
     
-    // Appointment Management
     Route::get('/appointments', [AdminController::class, 'appointments'])->name('appointments');
     Route::post('/appointments', [AdminController::class, 'storeAppointment'])->name('appointments.store');
     Route::post('/appointments/bulk-delete', [AdminController::class, 'bulkDeleteAppointments'])->name('appointments.bulk-delete');

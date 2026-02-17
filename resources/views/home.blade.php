@@ -89,7 +89,6 @@
                              alt="Dr. {{ $doctor->name }}" 
                              onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
                              class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500">
-                        {{-- Review badge removed as requested --}}
                     </div>
                     
                     <div class="p-6">

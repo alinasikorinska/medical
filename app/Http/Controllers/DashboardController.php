@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Appointment; // Required to use Appointment::
+use App\Models\Appointment;
 use Illuminate\Support\Facades\Storage;
-// use App\Models\User; // Not strictly needed for this logic, but okay to keep
 
 class DashboardController extends Controller
 {
@@ -31,12 +30,10 @@ public function index(Request $request)
         ->orderBy('appointment_date', 'asc')
         ->get();
 
-    // Get all tickets for the user
     $tickets = \App\Models\Ticket::where('user_id', $userId)
         ->latest()
         ->get();
 
-    // Default to the latest active ticket for the chat box
     $activeTicket = \App\Models\Ticket::where('user_id', $userId)
         ->whereIn('status', ['open', 'ongoing'])
         ->latest()

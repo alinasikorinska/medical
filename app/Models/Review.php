@@ -6,8 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
-    // app/Models/Review.php
-
     protected $fillable = [
         'user_id',
         'doctor_id',

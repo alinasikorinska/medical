@@ -200,7 +200,6 @@
     </div>
 </div>
 
-{{-- Add Modal --}}
 <div id="add-appointment-modal" data-open-on-load="{{ $errors->any() && old('full_name') ? '1' : '0' }}" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-xl">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">

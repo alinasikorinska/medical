@@ -3,15 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Services\DoctorAvailabilityService;
-use App\Models\User; // Ensure this is here
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        // We added a check to make sure the doctor actually has a profile 
-        // to prevent "Trying to access property of non-object" errors.
         $doctors = User::where('role', 'doctor')
             ->has('doctorProfile') 
             ->with(['doctorProfile.specialties'])
@@ -20,8 +18,6 @@ class HomeController extends Controller
 
         return view('home', compact('doctors'));
     }
-    // app/Http/Controllers/HomeController.php
-
 public function showDoctor($id, DoctorAvailabilityService $availabilityService)
 {
     $isModerator = auth()->check() && in_array(auth()->user()->role, ['admin', 'super-admin'], true);

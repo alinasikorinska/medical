@@ -12,7 +12,6 @@ class Specialty extends Model
 
     public function doctorProfiles(): BelongsToMany
     {
-        // Many specialties belong to many doctor profiles
         return $this->belongsToMany(DoctorProfile::class, 'doctor_specialty');
     }
 }

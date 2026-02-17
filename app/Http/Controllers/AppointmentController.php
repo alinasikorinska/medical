@@ -1,6 +1,5 @@
 <?php
 
-// app/Http/Controllers/AppointmentController.php
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
@@ -9,7 +8,7 @@ use App\Mail\AppointmentCancelledMail;
 use App\Services\DoctorAvailabilityService;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Appointment;
-use App\Models\User; // Add this
+use App\Models\User;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -40,7 +39,6 @@ class AppointmentController extends Controller
             ->withInput();
     }
 
-    // Create the record
     $appointment = Appointment::create([
         'user_id' => auth()->id(),
         'doctor_id' => $doctorId,
@@ -52,7 +50,6 @@ class AppointmentController extends Controller
         'status' => 'created',
     ]);
 
-    // PREPARE MAIL DATA
     $mailData = [
         'doctor_name' => $doctor->name . ' ' . $doctor->surname,
         'patient_name' => $request->patient_name,
@@ -64,7 +61,6 @@ class AppointmentController extends Controller
     ];
 
     $mailWarnings = [];
-    // SEND EMAILS
     $adminEmail = Setting::where('key', 'contact_email')->value('value');
     if (!$adminEmail) {
         $mailWarnings[] = 'Clinic contact email is not configured, so admin notification was not sent.';
@@ -97,8 +93,6 @@ public function getAvailableSlots(Request $request, $doctorId)
     $slots = $this->availabilityService->getAvailableSlots($doctor, (string) $date, $excludeAppointmentId);
     return response()->json($slots);
 }
- // <--- ADD THIS AT THE TOP
-
 public function cancel(Appointment $appointment)
 {
     $user = auth()->user();
@@ -110,7 +104,6 @@ public function cancel(Appointment $appointment)
         return redirect()->route('dashboard')->with('warning', 'You cannot cancel this appointment.');
     }
 
-    // Link legacy guest booking to the logged-in user once they cancel/manage it.
     $appointment->update([
         'user_id' => $appointment->user_id ?: $user->id,
         'status' => 'cancelled',

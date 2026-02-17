@@ -13,7 +13,6 @@ class ReviewController extends Controller
         'comment' => 'required|string|max:500',
     ]);
 
-    // Create the review
     \App\Models\Review::create([
         'user_id' => auth()->id(),
         'doctor_id' => $doctorId,

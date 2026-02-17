@@ -24,7 +24,6 @@ class AuthController extends Controller
         ]);
     }
 
-    // Handle Registration
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -62,17 +61,13 @@ class AuthController extends Controller
 
 public function login(Request $request)
 {
-    // 1. Validate the input
     $credentials = $request->validate([
         'email' => ['required', 'email', 'max:255'],
         'password' => ['required', 'string', 'max:255'],
     ]);
 
-    // 2. Try to log the user in
-    // The 'remember' check keeps them logged in even if they close the browser
     if (Auth::attempt($credentials, $request->has('remember'))) {
         
-        // 3. Success! Regenerate session for security
         $request->session()->regenerate();
 
         $user = auth()->user();
@@ -90,7 +85,6 @@ public function login(Request $request)
         $intendedUrl = (string) $request->session()->get('url.intended', '');
         $intendedIsEmailVerification = str_contains($intendedUrl, '/email/verify/');
 
-        // If user came from verification email link, allow intended redirect to that signed URL.
         if ($role === 'patient' && !$user->hasVerifiedEmail() && !$intendedIsEmailVerification) {
             return redirect()->route('verification.notice');
         }
@@ -98,17 +92,15 @@ public function login(Request $request)
         return redirect()->intended(route($defaultRoute));
     }
 
-    // 4. Failure! Send them back with an error
     return back()->withErrors([
         'email' => 'The provided credentials do not match our records.',
     ])->onlyInput('email');
 }
-    // NEW: Handle Logout
+
     public function logout(Request $request)
     {
         Auth::logout();
 
-        // Standard Laravel security practice: clear session data
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

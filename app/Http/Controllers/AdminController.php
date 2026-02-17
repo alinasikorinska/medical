@@ -57,7 +57,6 @@ class AdminController extends Controller
     {
         $today = Carbon::today();
 
-        // General stats for the dashboard cards
         $stats = [
             'total_appointments' => Appointment::count(),
             'pending_messages' => Ticket::whereNull('admin_id')
@@ -439,7 +438,6 @@ class AdminController extends Controller
     }
     public function appointments(Request $request)
     {
-        // 1. Get doctors for the dropdown filter
         $doctors = \App\Models\User::where('role', 'doctor')
             ->has('doctorProfile')
             ->with('doctorProfile.timeOff')
@@ -450,12 +448,10 @@ class AdminController extends Controller
             $doctorBlockedDatesMap[$doctor->id] = $this->availabilityService->getBlockedDates($doctor);
         }
 
-        // 2. Start the query with relationships
         $query = \App\Models\Appointment::with(['patient', 'doctor']);
         $sortBy = $request->query('sort_by', 'date');
         $sortDir = strtolower((string) $request->query('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
-        // 3. Search by Name or Email (Search through the 'full_name' or 'email' columns)
         if ($request->has('search') && $request->search != '') {
             $searchTerm = $request->search;
             $query->where(function($q) use ($searchTerm) {
@@ -465,12 +461,10 @@ class AdminController extends Controller
             });
         }
 
-        // 4. Filter by Doctor
         if ($request->has('doctor_id') && $request->doctor_id != '') {
             $query->where('doctor_id', $request->doctor_id);
         }
 
-        // 5. Filter by Date
         if ($request->has('date') && $request->date != '') {
             $query->whereDate('appointment_date', $request->date);
         }
