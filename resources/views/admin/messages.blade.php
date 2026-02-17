@@ -22,7 +22,7 @@
             </div>
         @endif
 
-        <form method="GET" action="{{ route('admin.messages') }}" class="bg-white rounded-2xl border border-gray-100 p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
+        <form method="GET" action="{{ route('admin.messages') }}" class="bg-white rounded-2xl border border-gray-100 p-4 mb-6 grid grid-cols-1 md:grid-cols-6 gap-3">
             <div>
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Status</label>
                 <select name="status" class="w-full rounded-xl border-gray-200 text-sm">
@@ -41,11 +41,37 @@
                     <option value="assigned" {{ $assignment === 'assigned' ? 'selected' : '' }}>Assigned to anyone</option>
                 </select>
             </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Assignee</label>
+                <select name="assignee_id" class="w-full rounded-xl border-gray-200 text-sm">
+                    <option value="">Any assignee</option>
+                    <option value="unassigned" {{ $assigneeId === 'unassigned' ? 'selected' : '' }}>Unassigned</option>
+                    @foreach($admins as $adminOption)
+                        <option value="{{ $adminOption->id }}" {{ (string) $assigneeId === (string) $adminOption->id ? 'selected' : '' }}>
+                            {{ $adminOption->name }} {{ $adminOption->surname }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Sort By</label>
+                <select name="sort_by" class="w-full rounded-xl border-gray-200 text-sm">
+                    <option value="date" {{ $sortBy === 'date' ? 'selected' : '' }}>Date</option>
+                    <option value="id" {{ $sortBy === 'id' ? 'selected' : '' }}>ID</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Direction</label>
+                <select name="sort_dir" class="w-full rounded-xl border-gray-200 text-sm">
+                    <option value="desc" {{ $sortDir === 'desc' ? 'selected' : '' }}>Newest first</option>
+                    <option value="asc" {{ $sortDir === 'asc' ? 'selected' : '' }}>Oldest first</option>
+                </select>
+            </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Patient Search</label>
                 <input type="text" name="search" value="{{ $search }}" maxlength="255" placeholder="Name, surname, email or phone" class="w-full rounded-xl border-gray-200 text-sm">
             </div>
-            <div class="md:col-span-4 flex gap-2">
+            <div class="md:col-span-6 flex gap-2">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">Apply Filters</button>
                 <a href="{{ route('admin.messages') }}" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200">Reset</a>
             </div>
@@ -58,7 +84,7 @@
                 </div>
                 <div class="max-h-[680px] overflow-y-auto">
                     @forelse($tickets as $ticket)
-                        <a href="{{ route('admin.messages', ['ticket' => $ticket->id, 'status' => $status, 'assignment' => $assignment, 'search' => $search]) }}"
+                        <a href="{{ route('admin.messages', ['ticket' => $ticket->id, 'status' => $status, 'assignment' => $assignment, 'assignee_id' => $assigneeId, 'sort_by' => $sortBy, 'sort_dir' => $sortDir, 'search' => $search]) }}"
                            class="block p-4 border-b border-gray-100 hover:bg-gray-50 {{ $activeTicket && $activeTicket->id === $ticket->id ? 'bg-blue-50' : '' }}">
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <p class="font-bold text-gray-900 text-sm">#{{ $ticket->id }} {{ $ticket->subject }}</p>
@@ -140,6 +166,9 @@
                             @csrf
                             <input type="hidden" name="status" value="{{ $status }}">
                             <input type="hidden" name="assignment" value="{{ $assignment }}">
+                            <input type="hidden" name="assignee_id" value="{{ $assigneeId }}">
+                            <input type="hidden" name="sort_by" value="{{ $sortBy }}">
+                            <input type="hidden" name="sort_dir" value="{{ $sortDir }}">
                             <input type="hidden" name="search" value="{{ $search }}">
                             <textarea id="admin-reply-body" name="body" rows="3" required maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm" placeholder="Type admin reply..."></textarea>
                             <div class="flex justify-end">

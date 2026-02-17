@@ -87,9 +87,12 @@ class AdminController extends Controller
         $status = $request->query('status');
         $assignment = $request->query('assignment', 'all');
         $search = trim((string) $request->query('search', ''));
+        $assigneeId = $request->query('assignee_id');
+        $sortBy = $request->query('sort_by', 'date');
+        $sortDir = strtolower((string) $request->query('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
         $selectedTicketId = $request->query('ticket');
 
-        $query = Ticket::with(['user', 'admin', 'latestMessage'])->latest();
+        $query = Ticket::with(['user', 'admin', 'latestMessage']);
 
         if (in_array($status, ['open', 'ongoing', 'resolved'])) {
             $query->where('status', $status);
@@ -112,7 +115,19 @@ class AdminController extends Controller
             });
         }
 
+        if ($assigneeId !== null && $assigneeId !== '') {
+            if ($assigneeId === 'unassigned') {
+                $query->whereNull('admin_id');
+            } elseif (ctype_digit((string) $assigneeId)) {
+                $query->where('admin_id', (int) $assigneeId);
+            }
+        }
+
+        $sortColumn = $sortBy === 'id' ? 'id' : 'created_at';
+        $query->orderBy($sortColumn, $sortDir);
+
         $tickets = $query->paginate(12)->withQueryString();
+        $admins = User::where('role', 'admin')->orderBy('name')->orderBy('surname')->get(['id', 'name', 'surname']);
 
         $activeTicket = null;
         if ($selectedTicketId) {
@@ -123,7 +138,17 @@ class AdminController extends Controller
                 ->find($tickets->first()->id);
         }
 
-        return view('admin.messages', compact('tickets', 'activeTicket', 'status', 'assignment', 'search'));
+        return view('admin.messages', compact(
+            'tickets',
+            'activeTicket',
+            'status',
+            'assignment',
+            'search',
+            'assigneeId',
+            'sortBy',
+            'sortDir',
+            'admins'
+        ));
     }
 
     public function assign(Ticket $ticket)
@@ -207,6 +232,9 @@ class AdminController extends Controller
             'status' => $request->input('status'),
             'assignment' => $request->input('assignment'),
             'search' => $request->input('search'),
+            'assignee_id' => $request->input('assignee_id'),
+            'sort_by' => $request->input('sort_by'),
+            'sort_dir' => $request->input('sort_dir'),
         ])->with('success', "Reply sent to ticket #{$ticket->id}.");
     }
 
@@ -424,6 +452,8 @@ class AdminController extends Controller
 
         // 2. Start the query with relationships
         $query = \App\Models\Appointment::with(['patient', 'doctor']);
+        $sortBy = $request->query('sort_by', 'date');
+        $sortDir = strtolower((string) $request->query('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
         // 3. Search by Name or Email (Search through the 'full_name' or 'email' columns)
         if ($request->has('search') && $request->search != '') {
@@ -445,9 +475,10 @@ class AdminController extends Controller
             $query->whereDate('appointment_date', $request->date);
         }
 
-        $appointments = $query->latest('appointment_date')->paginate(10);
+        $sortColumn = $sortBy === 'id' ? 'id' : 'appointment_date';
+        $appointments = $query->orderBy($sortColumn, $sortDir)->paginate(10);
 
-        return view('admin.appointments', compact('appointments', 'doctors', 'doctorBlockedDatesMap'));
+        return view('admin.appointments', compact('appointments', 'doctors', 'doctorBlockedDatesMap', 'sortBy', 'sortDir'));
     }
 
     public function deleteAppointment(Appointment $appointment)

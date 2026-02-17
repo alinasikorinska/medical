@@ -20,11 +20,11 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
     'name',
-    'surname',        // Add this
+    'surname',
     'email',
-    'phone',          // Add this
-    'profile_picture', // Add this
-    'role',           // Add this
+    'phone',
+    'profile_picture',
+    'role',
     'password',
 ];
 
@@ -62,21 +62,17 @@ public function doctorProfile()
 
 public function reviews()
 {
-    // A doctor has many reviews
     return $this->hasMany(Review::class, 'doctor_id');
 }
-// Messages I sent
 public function sentMessages()
 {
     return $this->hasMany(Message::class, 'sender_id');
 }
 
-// Messages I received
 public function receivedMessages()
 {
     return $this->hasMany(Message::class, 'receiver_id');
 }
-// app/Models/User.php
 public function averageRating()
 {
     return round($this->reviews()->where('status', 'visible')->avg('rating'), 1) ?: 0;

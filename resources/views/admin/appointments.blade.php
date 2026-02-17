@@ -35,7 +35,7 @@
             </div>
         @endif
 
-        <form action="{{ route('admin.appointments') }}" method="GET" class="bg-white rounded-2xl border border-gray-100 p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
+        <form action="{{ route('admin.appointments') }}" method="GET" class="bg-white rounded-2xl border border-gray-100 p-4 mb-6 grid grid-cols-1 md:grid-cols-6 gap-3">
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Search User</label>
                 <input type="text" name="search" value="{{ request('search') }}" maxlength="255"
@@ -60,8 +60,22 @@
                 <input type="date" name="date" value="{{ request('date') }}"
                        class="w-full rounded-xl border-gray-200 text-sm">
             </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Sort By</label>
+                <select name="sort_by" class="w-full rounded-xl border-gray-200 text-sm">
+                    <option value="date" {{ $sortBy === 'date' ? 'selected' : '' }}>Date</option>
+                    <option value="id" {{ $sortBy === 'id' ? 'selected' : '' }}>ID</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Direction</label>
+                <select name="sort_dir" class="w-full rounded-xl border-gray-200 text-sm">
+                    <option value="desc" {{ $sortDir === 'desc' ? 'selected' : '' }}>Newest first</option>
+                    <option value="asc" {{ $sortDir === 'asc' ? 'selected' : '' }}>Oldest first</option>
+                </select>
+            </div>
 
-            <div class="md:col-span-4 flex gap-2">
+            <div class="md:col-span-6 flex gap-2">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">Apply Filters</button>
                 <a href="{{ route('admin.appointments') }}" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200">Reset</a>
                 <button type="button" onclick="openAddModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-green-700">Add Appointment</button>
