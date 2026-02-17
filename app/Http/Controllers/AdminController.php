@@ -12,7 +12,6 @@ use App\Mail\AppointmentUpdatedMail;
 use App\Services\DoctorAvailabilityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
 class AdminController extends Controller
@@ -38,14 +37,13 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('profile_picture')) {
-            if ($admin->profile_picture && Storage::disk($this->avatarDisk())->exists($admin->profile_picture)) {
-                Storage::disk($this->avatarDisk())->delete($admin->profile_picture);
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
             }
 
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $path = $file->storeAs('avatars', $filename, $this->avatarDisk());
-            $validated['profile_picture'] = $path;
+            $this->deleteAvatarIfExists($admin->profile_picture);
+            $validated['profile_picture'] = $upload['path'];
         }
 
         $admin->update($validated);

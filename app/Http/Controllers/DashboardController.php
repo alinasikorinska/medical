@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Appointment;
-use Illuminate\Support\Facades\Storage;
 
 class DashboardController extends Controller
 {
@@ -57,14 +56,13 @@ public function updateProfile(Request $request)
     ]);
 
     if ($request->hasFile('profile_picture')) {
-        if ($user->profile_picture && Storage::disk($this->avatarDisk())->exists($user->profile_picture)) {
-            Storage::disk($this->avatarDisk())->delete($user->profile_picture);
+        $upload = $this->storeAvatar($request->file('profile_picture'));
+        if (!$upload['path']) {
+            return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
         }
 
-        $file = $request->file('profile_picture');
-        $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-        $path = $file->storeAs('avatars', $filename, $this->avatarDisk());
-        $validated['profile_picture'] = $path;
+        $this->deleteAvatarIfExists($user->profile_picture);
+        $validated['profile_picture'] = $upload['path'];
     }
 
     $user->update($validated);

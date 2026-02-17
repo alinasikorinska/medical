@@ -10,7 +10,6 @@ use App\Mail\AppointmentPrescriptionMail;
 use App\Mail\DoctorTimeOffRequestedMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
 class DoctorController extends Controller
@@ -82,13 +81,13 @@ class DoctorController extends Controller
         ]);
 
         if ($request->hasFile('profile_picture')) {
-            if ($doctor->profile_picture && Storage::disk($this->avatarDisk())->exists($doctor->profile_picture)) {
-                Storage::disk($this->avatarDisk())->delete($doctor->profile_picture);
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
             }
 
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $validated['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
+            $this->deleteAvatarIfExists($doctor->profile_picture);
+            $validated['profile_picture'] = $upload['path'];
         }
 
         $doctor->update([

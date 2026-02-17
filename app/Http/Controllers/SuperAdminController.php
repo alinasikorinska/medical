@@ -11,7 +11,6 @@ use App\Mail\DoctorTimeOffStatusMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -126,9 +125,11 @@ class SuperAdminController extends Controller
         ];
 
         if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $userData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
+            }
+            $userData['profile_picture'] = $upload['path'];
         }
 
         $doctor = User::create($userData);
@@ -187,12 +188,12 @@ class SuperAdminController extends Controller
         }
 
         if ($request->hasFile('profile_picture')) {
-            if ($doctor->profile_picture && Storage::disk($this->avatarDisk())->exists($doctor->profile_picture)) {
-                Storage::disk($this->avatarDisk())->delete($doctor->profile_picture);
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
             }
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $doctorData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
+            $this->deleteAvatarIfExists($doctor->profile_picture);
+            $doctorData['profile_picture'] = $upload['path'];
         }
 
         $doctor->update($doctorData);
@@ -219,9 +220,7 @@ class SuperAdminController extends Controller
             abort(404);
         }
 
-        if ($doctor->profile_picture && Storage::disk($this->avatarDisk())->exists($doctor->profile_picture)) {
-            Storage::disk($this->avatarDisk())->delete($doctor->profile_picture);
-        }
+        $this->deleteAvatarIfExists($doctor->profile_picture);
 
         $doctor->delete();
 
@@ -249,9 +248,11 @@ class SuperAdminController extends Controller
         ];
 
         if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $adminData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
+            }
+            $adminData['profile_picture'] = $upload['path'];
         }
 
         User::create($adminData);
@@ -286,12 +287,12 @@ class SuperAdminController extends Controller
         }
 
         if ($request->hasFile('profile_picture')) {
-            if ($admin->profile_picture && Storage::disk($this->avatarDisk())->exists($admin->profile_picture)) {
-                Storage::disk($this->avatarDisk())->delete($admin->profile_picture);
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
             }
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $adminData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
+            $this->deleteAvatarIfExists($admin->profile_picture);
+            $adminData['profile_picture'] = $upload['path'];
         }
 
         $admin->update($adminData);
@@ -309,9 +310,7 @@ class SuperAdminController extends Controller
             return redirect()->route('superadmin.admins')->withErrors('You cannot delete your own admin account.');
         }
 
-        if ($admin->profile_picture && Storage::disk($this->avatarDisk())->exists($admin->profile_picture)) {
-            Storage::disk($this->avatarDisk())->delete($admin->profile_picture);
-        }
+        $this->deleteAvatarIfExists($admin->profile_picture);
 
         $admin->delete();
 
@@ -409,12 +408,12 @@ class SuperAdminController extends Controller
         }
 
         if ($request->hasFile('profile_picture')) {
-            if ($superAdmin->profile_picture && Storage::disk($this->avatarDisk())->exists($superAdmin->profile_picture)) {
-                Storage::disk($this->avatarDisk())->delete($superAdmin->profile_picture);
+            $upload = $this->storeAvatar($request->file('profile_picture'));
+            if (!$upload['path']) {
+                return back()->withErrors(['profile_picture' => $upload['error']])->withInput();
             }
-            $file = $request->file('profile_picture');
-            $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $data['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
+            $this->deleteAvatarIfExists($superAdmin->profile_picture);
+            $data['profile_picture'] = $upload['path'];
         }
 
         $superAdmin->update($data);
