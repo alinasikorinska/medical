@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
                     <div class="max-w-[80%] rounded-2xl px-4 py-3 text-sm shadow-sm ${isMe ? 'bg-blue-600 text-white' : 'bg-white text-gray-800 border border-gray-100'}">
                         <p class="text-[10px] mb-1 ${isMe ? 'text-blue-100' : 'text-gray-400'}">
-                            ${escapeHtml(senderName)} • ${escapeHtml(createdAt)}
+                            ${escapeHtml(senderName)} - ${escapeHtml(createdAt)}
                         </p>
                         <p>${escapeHtml(message.body || '')}</p>
                     </div>

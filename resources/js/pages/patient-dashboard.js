@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
                 <div>
                     <h4 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">${subject}</h4>
-                    <p class="text-[10px] text-gray-400">ID: #${ticket.id} • ${createdText}</p>
+                    <p class="text-[10px] text-gray-400">ID: #${ticket.id} - ${createdText}</p>
                 </div>
             </div>
             <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase ${status === 'resolved' ? 'bg-gray-100 text-gray-500' : 'bg-green-50 text-green-600'}">

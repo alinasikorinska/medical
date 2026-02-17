@@ -76,8 +76,15 @@ class MessageController extends Controller
         ]);
     }
 
-    public function fetch($ticketId)
+    public function fetch(Request $request, ?int $ticketId = null)
     {
+        if (!$ticketId) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'ticket_id is required.',
+            ], 422);
+        }
+
         $ticket = Ticket::findOrFail($ticketId);
         $user = auth()->user();
 

@@ -18,7 +18,7 @@ class AppointmentController extends Controller
     {
     }
 
-    public function store(Request $request, $doctorId)
+public function store(Request $request, $doctorId)
 {
     $request->validate([
         'patient_name' => 'required|string|max:255',
@@ -30,7 +30,15 @@ class AppointmentController extends Controller
     ]);
 
     $dateTime = Carbon::parse($request->appointment_date . ' ' . $request->appointment_time);
-    $doctor = User::findOrFail($doctorId);
+    $doctor = User::where('id', $doctorId)
+        ->where('role', 'doctor')
+        ->with('doctorProfile')
+        ->first();
+    if (!$doctor || !$doctor->doctorProfile) {
+        return back()
+            ->withErrors(['doctor' => 'Selected doctor is invalid.'])
+            ->withInput();
+    }
 
     $availableSlots = $this->availabilityService->getAvailableSlots($doctor, $request->appointment_date);
     if (!in_array($request->appointment_time, $availableSlots, true)) {
@@ -89,7 +97,13 @@ public function getAvailableSlots(Request $request, $doctorId)
 {
     $date = $request->date;
     $excludeAppointmentId = $request->query('exclude_appointment') ? (int) $request->query('exclude_appointment') : null;
-    $doctor = User::with('doctorProfile')->findOrFail($doctorId);
+    $doctor = User::where('id', $doctorId)
+        ->where('role', 'doctor')
+        ->with('doctorProfile')
+        ->first();
+    if (!$doctor || !$doctor->doctorProfile) {
+        return response()->json([]);
+    }
     $slots = $this->availabilityService->getAvailableSlots($doctor, (string) $date, $excludeAppointmentId);
     return response()->json($slots);
 }

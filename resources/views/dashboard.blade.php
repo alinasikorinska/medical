@@ -178,7 +178,7 @@
                     </div>
                     <div>
                         <h4 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{{ $ticket->subject }}</h4>
-                        <p class="text-[10px] text-gray-400">ID: #{{ $ticket->id }} • {{ $ticket->created_at->diffForHumans() }}</p>
+                        <p class="text-[10px] text-gray-400">ID: #{{ $ticket->id }} - {{ $ticket->created_at->diffForHumans() }}</p>
                     </div>
                 </div>
                 <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase {{ $ticket->status === 'resolved' ? 'bg-gray-100 text-gray-500' : 'bg-green-50 text-green-600' }}">
