@@ -57,13 +57,13 @@ public function updateProfile(Request $request)
     ]);
 
     if ($request->hasFile('profile_picture')) {
-        if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
-            Storage::disk('public')->delete($user->profile_picture);
+        if ($user->profile_picture && Storage::disk($this->avatarDisk())->exists($user->profile_picture)) {
+            Storage::disk($this->avatarDisk())->delete($user->profile_picture);
         }
 
         $file = $request->file('profile_picture');
         $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-        $path = $file->storeAs('avatars', $filename, 'public');
+        $path = $file->storeAs('avatars', $filename, $this->avatarDisk());
         $validated['profile_picture'] = $path;
     }
 

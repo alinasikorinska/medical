@@ -38,13 +38,13 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('profile_picture')) {
-            if ($admin->profile_picture && Storage::disk('public')->exists($admin->profile_picture)) {
-                Storage::disk('public')->delete($admin->profile_picture);
+            if ($admin->profile_picture && Storage::disk($this->avatarDisk())->exists($admin->profile_picture)) {
+                Storage::disk($this->avatarDisk())->delete($admin->profile_picture);
             }
 
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $path = $file->storeAs('avatars', $filename, 'public');
+            $path = $file->storeAs('avatars', $filename, $this->avatarDisk());
             $validated['profile_picture'] = $path;
         }
 

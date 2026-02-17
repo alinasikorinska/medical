@@ -104,6 +104,6 @@ public function getProfilePictureUrlAttribute(): ?string
         $normalized = substr($normalized, strlen('storage/app/public/'));
     }
 
-    return Storage::disk('public')->url($normalized);
+    return Storage::disk((string) config('filesystems.avatar_disk', 'public'))->url($normalized);
 }
 }

@@ -82,13 +82,13 @@ class DoctorController extends Controller
         ]);
 
         if ($request->hasFile('profile_picture')) {
-            if ($doctor->profile_picture && Storage::disk('public')->exists($doctor->profile_picture)) {
-                Storage::disk('public')->delete($doctor->profile_picture);
+            if ($doctor->profile_picture && Storage::disk($this->avatarDisk())->exists($doctor->profile_picture)) {
+                Storage::disk($this->avatarDisk())->delete($doctor->profile_picture);
             }
 
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $validated['profile_picture'] = $file->storeAs('avatars', $filename, 'public');
+            $validated['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
         }
 
         $doctor->update([

@@ -128,7 +128,7 @@ class SuperAdminController extends Controller
         if ($request->hasFile('profile_picture')) {
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $userData['profile_picture'] = $file->storeAs('avatars', $filename, 'public');
+            $userData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
         }
 
         $doctor = User::create($userData);
@@ -187,12 +187,12 @@ class SuperAdminController extends Controller
         }
 
         if ($request->hasFile('profile_picture')) {
-            if ($doctor->profile_picture && Storage::disk('public')->exists($doctor->profile_picture)) {
-                Storage::disk('public')->delete($doctor->profile_picture);
+            if ($doctor->profile_picture && Storage::disk($this->avatarDisk())->exists($doctor->profile_picture)) {
+                Storage::disk($this->avatarDisk())->delete($doctor->profile_picture);
             }
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $doctorData['profile_picture'] = $file->storeAs('avatars', $filename, 'public');
+            $doctorData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
         }
 
         $doctor->update($doctorData);
@@ -219,8 +219,8 @@ class SuperAdminController extends Controller
             abort(404);
         }
 
-        if ($doctor->profile_picture && Storage::disk('public')->exists($doctor->profile_picture)) {
-            Storage::disk('public')->delete($doctor->profile_picture);
+        if ($doctor->profile_picture && Storage::disk($this->avatarDisk())->exists($doctor->profile_picture)) {
+            Storage::disk($this->avatarDisk())->delete($doctor->profile_picture);
         }
 
         $doctor->delete();
@@ -251,7 +251,7 @@ class SuperAdminController extends Controller
         if ($request->hasFile('profile_picture')) {
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $adminData['profile_picture'] = $file->storeAs('avatars', $filename, 'public');
+            $adminData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
         }
 
         User::create($adminData);
@@ -286,12 +286,12 @@ class SuperAdminController extends Controller
         }
 
         if ($request->hasFile('profile_picture')) {
-            if ($admin->profile_picture && Storage::disk('public')->exists($admin->profile_picture)) {
-                Storage::disk('public')->delete($admin->profile_picture);
+            if ($admin->profile_picture && Storage::disk($this->avatarDisk())->exists($admin->profile_picture)) {
+                Storage::disk($this->avatarDisk())->delete($admin->profile_picture);
             }
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $adminData['profile_picture'] = $file->storeAs('avatars', $filename, 'public');
+            $adminData['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
         }
 
         $admin->update($adminData);
@@ -309,8 +309,8 @@ class SuperAdminController extends Controller
             return redirect()->route('superadmin.admins')->withErrors('You cannot delete your own admin account.');
         }
 
-        if ($admin->profile_picture && Storage::disk('public')->exists($admin->profile_picture)) {
-            Storage::disk('public')->delete($admin->profile_picture);
+        if ($admin->profile_picture && Storage::disk($this->avatarDisk())->exists($admin->profile_picture)) {
+            Storage::disk($this->avatarDisk())->delete($admin->profile_picture);
         }
 
         $admin->delete();
@@ -409,12 +409,12 @@ class SuperAdminController extends Controller
         }
 
         if ($request->hasFile('profile_picture')) {
-            if ($superAdmin->profile_picture && Storage::disk('public')->exists($superAdmin->profile_picture)) {
-                Storage::disk('public')->delete($superAdmin->profile_picture);
+            if ($superAdmin->profile_picture && Storage::disk($this->avatarDisk())->exists($superAdmin->profile_picture)) {
+                Storage::disk($this->avatarDisk())->delete($superAdmin->profile_picture);
             }
             $file = $request->file('profile_picture');
             $filename = uniqid() . '-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
-            $data['profile_picture'] = $file->storeAs('avatars', $filename, 'public');
+            $data['profile_picture'] = $file->storeAs('avatars', $filename, $this->avatarDisk());
         }
 
         $superAdmin->update($data);
