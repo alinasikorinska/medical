@@ -65,6 +65,13 @@
                 <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">Apply Filters</button>
                 <a href="{{ route('admin.appointments') }}" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200">Reset</a>
                 <button type="button" onclick="openAddModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-green-700">Add Appointment</button>
+                <button type="button"
+                        id="bulk-delete-btn"
+                        onclick="submitBulkDelete()"
+                        class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-bold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>
+                    Delete Selected
+                </button>
             </div>
         </form>
 
@@ -73,6 +80,9 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-gray-500 uppercase text-xs tracking-wider">
                         <tr>
+                            <th class="text-left px-4 py-3">
+                                <input type="checkbox" id="select-all-appointments" class="rounded border-gray-300 text-blue-600">
+                            </th>
                             <th class="text-left px-4 py-3">ID</th>
                             <th class="text-left px-4 py-3">Patient</th>
                             <th class="text-left px-4 py-3">Doctor</th>
@@ -117,6 +127,11 @@
                                 ];
                             @endphp
                             <tr class="border-t border-gray-100">
+                                <td class="px-4 py-3">
+                                    <input type="checkbox"
+                                           value="{{ $appointment->id }}"
+                                           class="appointment-checkbox rounded border-gray-300 text-blue-600">
+                                </td>
                                 <td class="px-4 py-3 font-semibold text-gray-900">#{{ $appointment->id }}</td>
                                 <td class="px-4 py-3">
                                     <div class="font-semibold text-gray-900">{{ $appointment->full_name }}</div>
@@ -139,17 +154,25 @@
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <button type="button"
-                                            class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
-                                            data-appointment='@json($editPayload, JSON_HEX_APOS | JSON_HEX_QUOT)'
-                                            onclick="openEditModal(JSON.parse(this.dataset.appointment))">
-                                        Edit
-                                    </button>
+                                    <div class="flex items-center justify-end gap-2">
+                                        <button type="button"
+                                                class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                                                data-appointment='@json($editPayload, JSON_HEX_APOS | JSON_HEX_QUOT)'
+                                                onclick="openEditModal(JSON.parse(this.dataset.appointment))">
+                                            Edit
+                                        </button>
+                                        <form action="{{ route('admin.appointments.delete', $appointment->id) }}" method="POST" onsubmit="return confirm('Delete appointment #{{ $appointment->id }}?');">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-4 py-10 text-center text-gray-500">No appointments found.</td>
+                                <td colspan="7" class="px-4 py-10 text-center text-gray-500">No appointments found.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -234,6 +257,11 @@
     </div>
 </div>
 
+<form id="bulk-delete-form" action="{{ route('admin.appointments.bulk-delete') }}" method="POST" class="hidden">
+    @csrf
+    <div id="bulk-delete-inputs"></div>
+</form>
+
 <div id="appointment-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-xl">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -267,7 +295,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Time Slot</label>
-                    <select id="edit-time" name="appointment_time" required class="w-full rounded-xl border-gray-200 text-sm">
+                    <select id="edit-time" name="appointment_time" class="w-full rounded-xl border-gray-200 text-sm">
                         <option value="">Select doctor and date</option>
                     </select>
                 </div>

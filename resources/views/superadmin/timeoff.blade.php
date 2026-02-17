@@ -22,6 +22,11 @@
                 {{ session('success') }}
             </div>
         @endif
+        @if(session('warning'))
+            <div class="mb-6 rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-700">
+                {{ session('warning') }}
+            </div>
+        @endif
         @if($errors->any())
             <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 {{ $errors->first() }}

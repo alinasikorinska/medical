@@ -7,8 +7,10 @@ use App\Models\DoctorTimeOff;
 use App\Models\Setting;
 use App\Models\Specialty;
 use App\Models\User;
+use App\Mail\DoctorTimeOffStatusMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -327,14 +329,41 @@ class SuperAdminController extends Controller
         $timeOff->approved_by = $status === 'approved' ? auth()->id() : null;
         $timeOff->save();
 
+        $mailWarnings = [];
+        $timeOff->loadMissing(['doctorProfile.user']);
+        $doctorUser = $timeOff->doctorProfile?->user;
+        if (!$doctorUser || empty($doctorUser->email)) {
+            $mailWarnings[] = 'Status updated, but doctor email is missing.';
+        } else {
+            $mailData = [
+                'doctor_name' => trim(($doctorUser->name ?? '') . ' ' . ($doctorUser->surname ?? '')),
+                'type' => str_replace('_', ' ', ucfirst($timeOff->type)),
+                'start_at' => $timeOff->start_at->format('d M Y H:i'),
+                'end_at' => $timeOff->end_at->format('d M Y H:i'),
+                'status' => $timeOff->status,
+                'reason' => $timeOff->reason,
+                'approved_by' => trim((auth()->user()->name ?? '') . ' ' . (auth()->user()->surname ?? '')),
+            ];
+
+            try {
+                Mail::to($doctorUser->email)->send(new DoctorTimeOffStatusMail($mailData));
+            } catch (\Throwable $e) {
+                $mailWarnings[] = 'Status updated, but doctor notification email could not be sent.';
+            }
+        }
+
         $filters = [
             'doctor_id' => $request->input('doctor_id'),
             'date' => $request->input('date'),
             'status' => $request->input('status_filter'),
         ];
 
-        return redirect()->route('superadmin.timeoff', array_filter($filters, fn ($value) => $value !== null && $value !== ''))
+        $response = redirect()->route('superadmin.timeoff', array_filter($filters, fn ($value) => $value !== null && $value !== ''))
             ->with('success', 'Time-off request status updated.');
+        if (!empty($mailWarnings)) {
+            $response->with('warning', implode(' ', $mailWarnings));
+        }
+        return $response;
     }
 
     public function updateSettings(Request $request)

@@ -304,8 +304,8 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'doctor_id' => 'required|integer|exists:users,id',
-            'appointment_date' => 'required|date_format:Y-m-d',
-            'appointment_time' => 'required|date_format:H:i',
+            'appointment_date' => 'nullable|date_format:Y-m-d',
+            'appointment_time' => 'nullable|date_format:H:i',
             'status' => 'required|in:created,pending,unpaid,confirmed,cancelled',
         ]);
 
@@ -318,15 +318,28 @@ class AdminController extends Controller
             return back()->withErrors(['doctor_id' => 'Selected user is not a doctor.'])->withInput();
         }
 
-        $date = $validated['appointment_date'];
-        $time = $validated['appointment_time'];
-        $isSameSlot = (int) $appointment->doctor_id === (int) $doctor->id
-            && $appointment->appointment_date->format('Y-m-d') === $date
-            && $appointment->appointment_date->format('H:i') === $time;
+        $oldDoctorId = (int) $appointment->doctor_id;
+        $oldDate = $appointment->appointment_date->format('Y-m-d');
+        $oldTime = $appointment->appointment_date->format('H:i');
+
+        $date = trim((string) ($validated['appointment_date'] ?? '')) ?: $oldDate;
+        $time = trim((string) ($validated['appointment_time'] ?? '')) ?: $oldTime;
+
+        $isSameSlot = (int) $doctor->id === $oldDoctorId
+            && $date === $oldDate
+            && $time === $oldTime;
+
+        $isRescheduling = !$isSameSlot;
+
+        if ($isRescheduling && (trim((string) ($validated['appointment_date'] ?? '')) === '' || trim((string) ($validated['appointment_time'] ?? '')) === '')) {
+            return back()->withErrors([
+                'appointment_time' => 'Please select a valid time slot when changing doctor or date.',
+            ])->withInput();
+        }
 
         $selectedDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
         $today = Carbon::today();
-        if (!$isSameSlot && $selectedDate->lt($today)) {
+        if ($isRescheduling && $selectedDate->lt($today)) {
             return back()->withErrors([
                 'appointment_date' => 'You cannot choose a past date.',
             ])->withInput();
@@ -334,22 +347,20 @@ class AdminController extends Controller
 
         $workingDays = $doctor->doctorProfile?->working_days;
         $dayName = $selectedDate->format('l');
-        if (!$isSameSlot && (!is_array($workingDays) || !isset($workingDays[$dayName]))) {
+        if ($isRescheduling && (!is_array($workingDays) || !isset($workingDays[$dayName]))) {
             return back()->withErrors([
                 'appointment_date' => 'Selected date is not in this doctor working days.',
             ])->withInput();
         }
 
         $availableSlots = $this->availabilityService->getAvailableSlots($doctor, $date, $appointment->id);
-        if (!$isSameSlot && !in_array($time, $availableSlots, true)) {
+        if ($isRescheduling && !in_array($time, $availableSlots, true)) {
             return back()->withErrors([
                 'appointment_time' => 'Selected slot is not available for this doctor/date.',
             ])->withInput();
         }
 
         $oldDoctorName = trim(($appointment->doctor?->name ?? '') . ' ' . ($appointment->doctor?->surname ?? ''));
-        $oldDate = $appointment->appointment_date->format('Y-m-d');
-        $oldTime = $appointment->appointment_date->format('H:i');
         $oldStatus = $appointment->status;
 
         $appointmentDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$date} {$time}");
@@ -437,5 +448,26 @@ class AdminController extends Controller
         $appointments = $query->latest('appointment_date')->paginate(10);
 
         return view('admin.appointments', compact('appointments', 'doctors', 'doctorBlockedDatesMap'));
+    }
+
+    public function deleteAppointment(Appointment $appointment)
+    {
+        $appointmentId = $appointment->id;
+        $appointment->delete();
+
+        return back()->with('success', "Appointment #{$appointmentId} deleted.");
+    }
+
+    public function bulkDeleteAppointments(Request $request)
+    {
+        $validated = $request->validate([
+            'appointment_ids' => 'required|array|min:1',
+            'appointment_ids.*' => 'integer|exists:appointments,id',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['appointment_ids'])));
+        $deleted = Appointment::whereIn('id', $ids)->delete();
+
+        return back()->with('success', "{$deleted} appointment(s) deleted.");
     }
 }

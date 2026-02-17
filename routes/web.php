@@ -126,6 +126,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Appointment Management
     Route::get('/appointments', [AdminController::class, 'appointments'])->name('appointments');
     Route::post('/appointments', [AdminController::class, 'storeAppointment'])->name('appointments.store');
+    Route::post('/appointments/bulk-delete', [AdminController::class, 'bulkDeleteAppointments'])->name('appointments.bulk-delete');
+    Route::post('/appointments/{appointment}/delete', [AdminController::class, 'deleteAppointment'])->name('appointments.delete');
     Route::post('/appointments/{appointment}', [AdminController::class, 'updateAppointment'])->name('appointments.update');
 });
 

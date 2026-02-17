@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\DoctorTimeOff;
 use App\Models\DoctorProfile;
+use App\Models\Setting;
 use App\Mail\AppointmentPrescriptionMail;
+use App\Mail\DoctorTimeOffRequestedMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -169,7 +171,7 @@ class DoctorController extends Controller
             ])->withInput();
         }
 
-        DoctorTimeOff::create([
+        $timeOff = DoctorTimeOff::create([
             'doctor_profile_id' => $profile->id,
             'type' => $validated['type'],
             'start_at' => $startAt,
@@ -178,8 +180,33 @@ class DoctorController extends Controller
             'status' => 'pending',
             'approved_by' => null,
         ]);
+        
+        $mailWarnings = [];
+        $adminEmail = Setting::where('key', 'contact_email')->value('value');
+        if (!$adminEmail) {
+            $mailWarnings[] = 'Time-off request was saved, but clinic contact email is not configured.';
+        } else {
+            $mailData = [
+                'doctor_name' => trim(($doctor->name ?? '') . ' ' . ($doctor->surname ?? '')),
+                'type' => str_replace('_', ' ', ucfirst($timeOff->type)),
+                'start_at' => $timeOff->start_at->format('d M Y H:i'),
+                'end_at' => $timeOff->end_at->format('d M Y H:i'),
+                'status' => $timeOff->status,
+                'reason' => $timeOff->reason,
+            ];
 
-        return redirect()->route('doctor.settings')->with('success', 'Time-off request submitted. Waiting for approval.');
+            try {
+                Mail::to($adminEmail)->send(new DoctorTimeOffRequestedMail($mailData));
+            } catch (\Throwable $e) {
+                $mailWarnings[] = 'Time-off request was saved, but notification email could not be sent.';
+            }
+        }
+
+        $response = redirect()->route('doctor.settings')->with('success', 'Time-off request submitted. Waiting for approval.');
+        if (!empty($mailWarnings)) {
+            $response->with('warning', implode(' ', $mailWarnings));
+        }
+        return $response;
     }
 
     private function isRangeWithinWorkingSchedule(DoctorProfile $profile, Carbon $startAt, Carbon $endAt): bool

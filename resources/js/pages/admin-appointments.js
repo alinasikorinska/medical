@@ -306,4 +306,68 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     }
+
+    const selectAllCheckbox = document.getElementById('select-all-appointments');
+    const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+    const bulkDeleteForm = document.getElementById('bulk-delete-form');
+    const bulkDeleteInputs = document.getElementById('bulk-delete-inputs');
+
+    function getAppointmentCheckboxes() {
+        return Array.from(document.querySelectorAll('.appointment-checkbox'));
+    }
+
+    function updateBulkDeleteState() {
+        const checkboxes = getAppointmentCheckboxes();
+        const checkedCount = checkboxes.filter((box) => box.checked).length;
+        if (bulkDeleteBtn) {
+            bulkDeleteBtn.disabled = checkedCount === 0;
+        }
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = checkedCount > 0 && checkedCount === checkboxes.length;
+            selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+        }
+    }
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function () {
+            getAppointmentCheckboxes().forEach((box) => {
+                box.checked = selectAllCheckbox.checked;
+            });
+            updateBulkDeleteState();
+        });
+    }
+
+    getAppointmentCheckboxes().forEach((box) => {
+        box.addEventListener('change', updateBulkDeleteState);
+    });
+    updateBulkDeleteState();
+
+    window.submitBulkDelete = function submitBulkDelete() {
+        const selectedIds = getAppointmentCheckboxes()
+            .filter((box) => box.checked)
+            .map((box) => box.value);
+
+        if (selectedIds.length === 0) {
+            return;
+        }
+
+        if (!confirm('Delete selected appointments? This action cannot be undone.')) {
+            return;
+        }
+
+        if (!bulkDeleteForm || !bulkDeleteInputs) {
+            return;
+        }
+
+        bulkDeleteInputs.innerHTML = '';
+        selectedIds.forEach((id) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'appointment_ids[]';
+            input.value = id;
+            bulkDeleteInputs.appendChild(input);
+        });
+
+        bulkDeleteForm.submit();
+    };
 });
