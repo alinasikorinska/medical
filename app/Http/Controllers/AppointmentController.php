@@ -9,6 +9,7 @@ use App\Services\DoctorAvailabilityService;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Appointment;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -47,16 +48,23 @@ public function store(Request $request, $doctorId)
             ->withInput();
     }
 
-    $appointment = Appointment::create([
-        'user_id' => auth()->id(),
-        'doctor_id' => $doctorId,
-        'full_name' => $request->patient_name,
-        'email' => $request->patient_email,
-        'phone' => $request->patient_phone,
-        'notes' => $request->notes,
-        'appointment_date' => $dateTime,
-        'status' => 'created',
-    ]);
+    try {
+        $appointment = Appointment::create([
+            'user_id' => auth()->id(),
+            'doctor_id' => $doctorId,
+            'full_name' => $request->patient_name,
+            'email' => $request->patient_email,
+            'phone' => $request->patient_phone,
+            'notes' => $request->notes,
+            'appointment_date' => $dateTime,
+            'status' => 'created',
+        ]);
+    } catch (UniqueConstraintViolationException $e) {
+        // Someone else booked this slot between our availability check and this insert.
+        return back()
+            ->withErrors(['appointment_time' => 'Selected slot is not available anymore. Please pick another one.'])
+            ->withInput();
+    }
 
     $mailData = [
         'doctor_name' => $doctor->name . ' ' . $doctor->surname,
