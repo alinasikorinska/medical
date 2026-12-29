@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Mail\AppointmentBookedMail;
 use App\Mail\AppointmentUpdatedMail;
 use App\Services\DoctorAvailabilityService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
@@ -281,15 +282,19 @@ class AdminController extends Controller
 
         $dateTime = Carbon::createFromFormat('Y-m-d H:i', "{$validated['appointment_date']} {$validated['appointment_time']}");
 
-        $appointment = Appointment::create([
-            'user_id' => null,
-            'full_name' => $validated['full_name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'],
-            'doctor_id' => $doctor->id,
-            'appointment_date' => $dateTime,
-            'status' => $validated['status'],
-        ]);
+        try {
+            $appointment = Appointment::create([
+                'user_id' => null,
+                'full_name' => $validated['full_name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'doctor_id' => $doctor->id,
+                'appointment_date' => $dateTime,
+                'status' => $validated['status'],
+            ]);
+        } catch (UniqueConstraintViolationException $e) {
+            return back()->withErrors(['appointment_time' => 'Selected slot is not available for this doctor/date.'])->withInput();
+        }
 
         $mailData = [
             'doctor_name' => trim($doctor->name . ' ' . $doctor->surname),
@@ -389,11 +394,18 @@ class AdminController extends Controller
         $oldStatus = $appointment->status;
 
         $appointmentDateTime = Carbon::createFromFormat('Y-m-d H:i', "{$date} {$time}");
-        $appointment->update([
-            'doctor_id' => $doctor->id,
-            'appointment_date' => $appointmentDateTime,
-            'status' => $validated['status'],
-        ]);
+        try {
+            $appointment->update([
+                'doctor_id' => $doctor->id,
+                'appointment_date' => $appointmentDateTime,
+                'status' => $validated['status'],
+            ]);
+        } catch (UniqueConstraintViolationException $e) {
+            // For example, re-activating a cancelled appointment whose slot was booked again since.
+            return back()->withErrors([
+                'appointment_time' => 'Another active appointment already uses this slot.',
+            ])->withInput();
+        }
 
         $mailData = [
             'appointment_id' => $appointment->id,
