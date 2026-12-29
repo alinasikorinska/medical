@@ -1,49 +1,68 @@
 # MediCare Demo Clinic
 
-A full-featured medical clinic management system built with **Laravel** and **PHP** as a practical project during a PHP/Laravel course. The application covers the complete flow of a clinic — from patient booking to doctor scheduling to admin oversight — across four distinct user roles.
+A clinic booking and management app built with **Laravel 12** and **PHP 8.2+**. Patients book appointments with doctors, doctors manage their schedule and time off, and admins run appointments and support tickets. It started as a practical project during a PHP/Laravel course and has since gained a feature test suite and fixes for double booking, review abuse and brute-force logins.
+
+<!-- Screenshots: add images to docs/screenshots/ and uncomment these lines.
+![Doctor profile with booking form](docs/screenshots/doctor-profile.png)
+![Patient dashboard](docs/screenshots/patient-dashboard.png)
+![Admin appointments](docs/screenshots/admin-appointments.png)
+-->
 
 ---
 
 ## Features
 
 ### Patient
-- Register, log in, verify email, reset password
-- Browse doctor profiles and read reviews
-- Book appointments with available time slots
+- Register (with a simple captcha), verify email, log in, reset password
+- Browse doctor profiles with their specialties and reviews
+- Book an appointment from the doctor's live free slots
 - Cancel appointments from the personal dashboard
-- Submit and manage reviews for doctors
-- Open support tickets and chat via threaded messaging
+- Leave one review per doctor
+- Open support tickets and chat with the clinic
 
 ### Doctor
-- Dedicated doctor panel with appointment overview
-- Update profile and add per-appointment comments
-- Request time off (reflected in booking availability)
+- Panel with upcoming appointments
+- Add comments to each appointment
+- Edit profile, working days and slot length
+- Request time off, which removes those slots from booking once approved
 
 ### Admin
-- Manage appointments (create, update, bulk delete)
-- Handle support tickets: assign, reply, close
-- View and update own profile
+- Create, reschedule, cancel and bulk-delete appointments
+- Filter and sort appointments and tickets
+- Assign, reply to and close support tickets
+- Moderate reviews (hide or show)
 
-### Super Admin
-- Full doctor and admin management (CRUD)
-- Review and approve/reject time-off requests
-- Global clinic settings management
+### Super admin
+- Manage doctors and admins
+- Approve or reject doctor time off
+- Edit clinic settings, such as the contact email
+
+### Built-in safeguards
+- **No double booking:** a unique database index on `(doctor_id, active_slot)` refuses a second active appointment for the same doctor and time, even when two requests arrive together. Cancelled appointments free the slot.
+- **Review rules:** only patients can review, only doctors can be reviewed, and each patient can review a doctor once, backed by a unique index.
+- **Rate limits:** 5 login attempts a minute per email, 5 bookings a minute, 3 contact messages a minute.
+- **Role middleware** for the admin, super admin and doctor areas.
+- **Email notifications** for bookings, cancellations, updates, prescriptions and time off.
 
 ---
 
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | PHP, Laravel |
+| Backend | PHP 8.2+, Laravel 12 |
 | Templating | Blade |
-| Frontend | JavaScript, CSS, Vite |
-| Auth | Laravel built-in + email verification |
-| Database | MySQL (via Eloquent ORM) |
+| Frontend | Tailwind CSS 4, Alpine.js, Flatpickr, Vite |
+| Database | SQLite by default; MySQL or PostgreSQL work too |
+| Auth | Laravel's built-in auth with email verification |
+| Tests | PHPUnit 11 feature tests |
+| File storage | Local `public` disk, or S3 for avatars |
 
 ---
 
-## Getting Started
+## Getting started
+
+You need PHP 8.2+, Composer, and Node.js 20+.
 
 ```bash
 git clone https://github.com/alinasikorinska/medical.git
@@ -56,33 +75,92 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configure your database credentials in `.env`, then:
+The default `.env` uses SQLite. Create the database file, then run the migrations with demo data:
 
 ```bash
-php artisan migrate
-npm run dev
-php artisan serve
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+```
+
+Start the app:
+
+```bash
+composer run dev
+```
+
+That runs the web server, queue worker, log viewer and Vite together. Open http://localhost:8000.
+
+Emails are written to `storage/logs/laravel.log` by default (`MAIL_MAILER=log`), so you can read verification and booking emails there without a mail server.
+
+### Using MySQL instead
+
+Change these lines in `.env`, create the database, then run `php artisan migrate --seed`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=medical
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
 ---
 
-## Project Structure
+## Demo accounts
+
+The seeder creates these accounts. All use the password `password123`. They're for local demos only.
+
+| Role | Email |
+|---|---|
+| Super admin | `superadmin@medical.local` |
+| Admin | `admin1@medical.local`, `admin2@medical.local` |
+| Doctor | `doctor1@medical.local`, `doctor2@medical.local`, `doctor3@medical.local` |
+| Patient | `patient1@medical.local`, `patient2@medical.local`, `patient3@medical.local` |
+
+It also adds specialties, a few appointments and sample reviews, one of them hidden to show moderation.
+
+---
+
+## Running the tests
+
+```bash
+php artisan test
+```
+
+Tests use an in-memory SQLite database, so they don't touch your data. They cover:
+
+- **Booking** (`tests/Feature/AppointmentBookingTest.php`): free slots, working hours, time off, booking, validation, cancelling and who may cancel
+- **Double booking** (`tests/Feature/DoubleBookingTest.php`): the unique index, including a replayed race between two bookings
+- **Reviews** (`tests/Feature/ReviewTest.php`): who can review whom, and once only
+- **Rate limits** (`tests/Feature/RateLimitTest.php`): login, booking and the contact form
+
+---
+
+## Project structure
 
 ```
-app/Http/Controllers/
-├── AuthController.php        # Registration, login, password reset
-├── AppointmentController.php # Booking and slot availability
-├── DashboardController.php   # Patient dashboard
-├── DoctorController.php      # Doctor panel
-├── AdminController.php       # Admin panel
-├── SuperAdminController.php  # Super admin panel
-├── MessageController.php     # Ticket/messaging system
-├── ReviewController.php      # Doctor reviews
-└── ContactController.php     # Contact form
+app/
+├── Http/Controllers/
+│   ├── AuthController.php         # Registration, login, password reset
+│   ├── AppointmentController.php  # Booking, free slots, cancelling
+│   ├── DashboardController.php    # Patient dashboard
+│   ├── DoctorController.php       # Doctor panel and time off
+│   ├── AdminController.php        # Appointments and tickets
+│   ├── SuperAdminController.php   # Doctors, admins, time off, settings
+│   ├── MessageController.php      # Support ticket chat
+│   ├── ReviewController.php       # Reviews and moderation
+│   └── ContactController.php      # Contact form
+├── Http/Middleware/               # Admin, SuperAdmin and Doctor role checks
+├── Mail/                          # Notification emails
+├── Models/                        # User, DoctorProfile, Appointment, Review, Ticket...
+├── Providers/AppServiceProvider.php  # Rate limiters and shared settings
+└── Services/DoctorAvailabilityService.php  # Free slot calculation
 ```
 
 ---
 
 ## Status
 
-Demo project — built for learning purposes. Not deployed.
+Demo project, not deployed. Built to learn Laravel and to work through real-world concerns like availability, roles, race conditions and testing.
