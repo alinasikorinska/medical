@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -24,8 +25,20 @@ class AuthController extends Controller
         ]);
     }
 
+    /** Successful sign-ups allowed from one IP address per hour. */
+    private const REGISTRATIONS_PER_HOUR = 3;
+
     public function register(Request $request)
     {
+        // Counts only accounts actually created, so a mistyped captcha or password
+        // doesn't use up a real person's allowance.
+        $registerKey = 'register:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($registerKey, self::REGISTRATIONS_PER_HOUR)) {
+            throw ValidationException::withMessages([
+                'email' => 'Too many accounts were created from your network. Please try again in an hour.',
+            ]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
@@ -51,6 +64,8 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => 'patient', 
         ]);
+
+        RateLimiter::hit($registerKey, 3600);
 
         $request->session()->forget('register_captcha_answer');
         Auth::login($user);

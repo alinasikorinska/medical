@@ -33,7 +33,10 @@ public function showDoctor($id, DoctorAvailabilityService $availabilityService)
         ->findOrFail($id);
 
     $blockedDates = $availabilityService->getBlockedDates($doctor);
+    $canReview = auth()->check()
+        && auth()->user()->role === 'patient'
+        && auth()->user()->hasVisited($doctor);
 
-    return view('doctor-profile', compact('doctor', 'blockedDates'));
+    return view('doctor-profile', compact('doctor', 'blockedDates', 'canReview'));
 }
 }

@@ -20,6 +20,11 @@ class ReviewController extends Controller
         return back()->with('warning', 'Only patients can leave reviews.');
     }
 
+    // Reviews come only from people who have actually seen this doctor.
+    if (!$user->hasVisited($doctor)) {
+        return back()->with('warning', 'You can review this doctor after your appointment.');
+    }
+
     $request->validate([
         'rating' => 'required|integer|min:1|max:5',
         'comment' => 'required|string|max:500',

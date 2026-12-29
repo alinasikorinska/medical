@@ -53,6 +53,16 @@ class AppServiceProvider extends ServiceProvider
                     ->with('warning', 'Too many booking attempts. Please wait a minute and try again.'));
         });
 
+        // Password reset emails: 5 requests an hour per IP. Laravel's own 60-second wait per
+        // address still applies; this stops one visitor flooding many inboxes.
+        RateLimiter::for('password-reset', function (Request $request) {
+            return Limit::perHour(5)
+                ->by($request->ip())
+                ->response(fn () => back()
+                    ->withErrors(['email' => 'Too many reset requests. Please try again in an hour.'])
+                    ->onlyInput('email'));
+        });
+
         // Contact form: every message emails the clinic, so keep it low to stop spam.
         RateLimiter::for('contact', function (Request $request) {
             return Limit::perMinute(3)

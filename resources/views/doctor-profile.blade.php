@@ -94,6 +94,10 @@
                             <span class="text-sm font-medium">You have already reviewed this specialist.</span>
                         </div>
                     </div>
+                @elseif(!$canReview)
+                    <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200 mb-8 text-sm text-gray-600">
+                        Reviews can be left by patients after an appointment with this specialist.
+                    </div>
                 @else
                     <div class="bg-blue-50 p-6 rounded-3xl border border-blue-100 mb-8">
                         <h4 class="font-bold text-blue-900 mb-4">Share your experience</h4>

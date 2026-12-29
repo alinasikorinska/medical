@@ -7,8 +7,10 @@ use App\Models\DoctorProfile;
 use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
@@ -139,5 +141,86 @@ class RateLimitTest extends TestCase
         }
 
         Mail::assertSent(ContactFormMail::class, 3);
+    }
+
+    private function register(int $i, string $ip = '10.0.0.5', bool $rightCaptcha = true)
+    {
+        // Loading the form stores the captcha answer in the session.
+        $this->withServerVariables(['REMOTE_ADDR' => $ip])->get(route('register'));
+        $answer = $rightCaptcha ? session('register_captcha_answer') : 'wrong';
+
+        return $this->withServerVariables(['REMOTE_ADDR' => $ip])
+            ->from(route('register'))
+            ->post(route('register.post'), [
+                'name' => 'New',
+                'surname' => 'Patient',
+                'email' => "new{$i}@example.test",
+                'phone' => '+38067000000'.$i,
+                'password' => 'secret-pass-1',
+                'password_confirmation' => 'secret-pass-1',
+                'captcha_answer' => $answer,
+            ]);
+    }
+
+    public function test_fourth_registration_in_an_hour_from_one_ip_is_blocked(): void
+    {
+        for ($i = 1; $i <= 4; $i++) {
+            $response = $this->register($i);
+            auth()->logout();
+
+            if ($i <= 3) {
+                $response->assertSessionHasNoErrors();
+            } else {
+                $response->assertSessionHasErrors('email');
+            }
+        }
+
+        $this->assertDatabaseCount('users', 3);
+    }
+
+    public function test_failed_registrations_do_not_use_up_the_limit(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            $this->register($i, '10.0.0.5', rightCaptcha: false)->assertSessionHasErrors('captcha_answer');
+        }
+
+        $this->register(9)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_registration_limit_is_per_ip_and_resets_after_an_hour(): void
+    {
+        for ($i = 1; $i <= 3; $i++) {
+            $this->register($i);
+            auth()->logout();
+        }
+
+        $this->register(4, '10.0.0.6')->assertSessionHasNoErrors();
+        auth()->logout();
+
+        $this->travel(61)->minutes();
+        $this->register(5)->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('users', 5);
+    }
+
+    public function test_sixth_password_reset_request_in_an_hour_is_blocked(): void
+    {
+        Notification::fake();
+        $users = User::factory()->count(6)->create();
+
+        foreach ($users as $i => $user) {
+            $response = $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.7'])
+                ->from(route('password.request'))
+                ->post(route('password.email'), ['email' => $user->email]);
+
+            if ($i < 5) {
+                $response->assertSessionHasNoErrors();
+            } else {
+                $response->assertSessionHasErrors(['email' => 'Too many reset requests. Please try again in an hour.']);
+            }
+        }
+
+        Notification::assertSentTimes(ResetPassword::class, 5);
     }
 }
