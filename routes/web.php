@@ -22,7 +22,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:login')
+    ->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -88,10 +90,14 @@ Route::post('/reviews/{review}/delete', [ReviewController::class, 'destroy'])
     ->middleware('auth');
 
 
-Route::post('/doctor/{doctor}/book', [AppointmentController::class, 'store'])->name('appointments.book');
+Route::post('/doctor/{doctor}/book', [AppointmentController::class, 'store'])
+    ->middleware('throttle:booking')
+    ->name('appointments.book');
 Route::get('/doctors/{doctor}/slots', [AppointmentController::class, 'getAvailableSlots']);
 
-Route::post('/contact-send', [ContactController::class, 'send'])->name('contact.send');
+Route::post('/contact-send', [ContactController::class, 'send'])
+    ->middleware('throttle:contact')
+    ->name('contact.send');
 
 Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
     ->name('appointments.cancel')
