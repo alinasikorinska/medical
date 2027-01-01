@@ -12,8 +12,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * A bad "+ New Specialty" name on the super-admin doctor forms must stop the save
- * before anything is written.
+ * The "+ New Specialty" name on the super-admin doctor forms: a bad name stops the save
+ * before anything is written, and a name that already exists is reused.
  */
 class DoctorSpecialtyCheckTest extends TestCase
 {
@@ -111,5 +111,51 @@ class DoctorSpecialtyCheckTest extends TestCase
             ->assertSessionHas('success');
         $this->assertSame('Iryna', $doctor->fresh()->name);
         $this->assertSame(['Cardiology'], $profile->specialties()->pluck('name')->all());
+    }
+
+    public static function sameNames(): array
+    {
+        return [
+            'Cyrillic, typed in capitals' => ['Кардіологія', 'КАРДІОЛОГІЯ'],
+            'Cyrillic, saved in capitals' => ['КАРДІОЛОГІЯ', 'кардіологія'],
+            'English, typed in capitals' => ['Cardiology', 'CARDIOLOGY'],
+            'English, saved in capitals' => ['CARDIOLOGY', 'cardiology'],
+        ];
+    }
+
+    #[DataProvider('sameNames')]
+    public function test_a_new_specialty_in_different_capitals_reuses_the_existing_one(string $saved, string $typed): void
+    {
+        $this->post(route('superadmin.doctors.store'), $this->form(['new_specialty_name' => $saved]))
+            ->assertSessionHasNoErrors();
+        $specialty = Specialty::sole();
+
+        $this->post(route('superadmin.doctors.store'), $this->form([
+            'email' => 'second@example.test',
+            'phone' => '+380502223344',
+            'new_specialty_name' => $typed,
+        ]))->assertSessionHasNoErrors();
+        $second = User::where('email', 'second@example.test')->firstOrFail();
+        $this->assertSame([$specialty->id], $second->doctorProfile->specialties->pluck('id')->all());
+
+        $edited = User::factory()->doctor()->create();
+        $this->post(route('superadmin.doctors.update', $edited), $this->form([
+            'email' => $edited->email,
+            'phone' => $edited->phone,
+            'new_specialty_name' => $typed,
+        ]))->assertSessionHasNoErrors();
+        $this->assertSame([$specialty->id], $edited->doctorProfile()->firstOrFail()->specialties->pluck('id')->all());
+
+        $this->assertSame([$saved], Specialty::pluck('name')->all());
+    }
+
+    public function test_a_different_cyrillic_name_still_creates_a_new_specialty(): void
+    {
+        Specialty::create(['name' => 'Кардіологія', 'slug' => 'kardiologiia']);
+
+        $this->post(route('superadmin.doctors.store'), $this->form(['new_specialty_name' => 'Неврологія']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['Кардіологія', 'Неврологія'], Specialty::orderBy('id')->pluck('name')->all());
     }
 }

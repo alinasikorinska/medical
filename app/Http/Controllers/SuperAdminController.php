@@ -416,7 +416,10 @@ class SuperAdminController extends Controller
     private function resolveSpecialtyIds(array $specialtyIds, ?string $newSpecialtyName): array
     {
         if ($newSpecialtyName !== null) {
-            $existingByName = Specialty::whereRaw('LOWER(name) = ?', [mb_strtolower($newSpecialtyName)])->first();
+            // Compared in PHP because LOWER() in SQLite only lowercases English letters.
+            $lowerName = mb_strtolower($newSpecialtyName);
+            $existingByName = Specialty::orderBy('id')->get()
+                ->first(fn (Specialty $specialty) => mb_strtolower($specialty->name) === $lowerName);
             if ($existingByName) {
                 $specialtyIds[] = $existingByName->id;
             } else {
