@@ -222,4 +222,29 @@ class ReviewTest extends TestCase
 
         $this->assertDatabaseCount('reviews', 0);
     }
+
+    public function test_average_rating_is_zero_without_a_warning_when_every_review_is_hidden(): void
+    {
+        Review::create([
+            'user_id' => $this->visitedPatient()->id,
+            'doctor_id' => $this->doctor->id,
+            'rating' => 5,
+            'comment' => 'Hidden review',
+            'status' => 'hidden',
+        ]);
+
+        // Laravel drops deprecation warnings while testing, so turn them into exceptions here.
+        set_error_handler(function (int $level, string $message, string $file, int $line) {
+            throw new \ErrorException($message, 0, $level, $file, $line);
+        }, E_DEPRECATED);
+
+        try {
+            $average = $this->doctor->averageRating();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertEquals(0, $average);
+        $this->get(route('doctor.profile', $this->doctor->id))->assertOk();
+    }
 }
