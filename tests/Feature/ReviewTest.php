@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Appointment;
 use App\Models\DoctorProfile;
 use App\Models\Review;
 use App\Models\User;
@@ -29,6 +30,29 @@ class ReviewTest extends TestCase
         ]);
     }
 
+    /** A past appointment with the doctor, which a patient needs before reviewing. */
+    private function visit(User $patient, array $overrides = []): Appointment
+    {
+        return Appointment::create(array_merge([
+            'user_id' => $patient->id,
+            'doctor_id' => $this->doctor->id,
+            'full_name' => 'Patient',
+            'email' => $patient->email,
+            'phone' => '+380671234567',
+            'appointment_date' => now()->subDays(3),
+            'status' => 'confirmed',
+        ], $overrides));
+    }
+
+    /** A patient who has already seen the doctor. */
+    private function visitedPatient(): User
+    {
+        $patient = User::factory()->create();
+        $this->visit($patient);
+
+        return $patient;
+    }
+
     private function postReview(User $author, int $doctorId, array $overrides = [])
     {
         return $this->actingAs($author)
@@ -41,7 +65,7 @@ class ReviewTest extends TestCase
 
     public function test_patient_can_review_a_doctor(): void
     {
-        $patient = User::factory()->create();
+        $patient = $this->visitedPatient();
 
         $this->postReview($patient, $this->doctor->id)->assertSessionHas('success');
 
@@ -51,6 +75,67 @@ class ReviewTest extends TestCase
             'rating' => 5,
             'status' => 'visible',
         ]);
+    }
+
+    public function test_patient_without_an_appointment_cannot_review(): void
+    {
+        $patient = User::factory()->create();
+
+        $this->postReview($patient, $this->doctor->id)
+            ->assertSessionHas('warning', 'You can review this doctor after your appointment.');
+
+        $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_an_upcoming_appointment_is_not_enough_to_review(): void
+    {
+        $patient = User::factory()->create();
+        $this->visit($patient, ['appointment_date' => now()->addDays(2)]);
+
+        $this->postReview($patient, $this->doctor->id)->assertSessionHas('warning');
+
+        $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_a_cancelled_appointment_is_not_enough_to_review(): void
+    {
+        $patient = User::factory()->create();
+        $this->visit($patient, ['status' => 'cancelled']);
+
+        $this->postReview($patient, $this->doctor->id)->assertSessionHas('warning');
+
+        $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_an_appointment_with_another_doctor_is_not_enough_to_review(): void
+    {
+        $patient = User::factory()->create();
+        $otherDoctor = User::factory()->doctor()->create();
+        $this->visit($patient, ['doctor_id' => $otherDoctor->id]);
+
+        $this->postReview($patient, $this->doctor->id)->assertSessionHas('warning');
+
+        $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_a_past_guest_booking_with_the_same_email_counts_as_a_visit(): void
+    {
+        $patient = User::factory()->create(['email' => 'olena@example.test']);
+        $this->visit($patient, ['user_id' => null, 'email' => 'Olena@Example.test']);
+
+        $this->postReview($patient, $this->doctor->id)->assertSessionHas('success');
+    }
+
+    public function test_profile_page_shows_the_form_only_after_a_visit(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('doctor.profile', $this->doctor->id))
+            ->assertSee('Reviews can be left by patients after an appointment')
+            ->assertDontSee('Share your experience');
+
+        $this->actingAs($this->visitedPatient())
+            ->get(route('doctor.profile', $this->doctor->id))
+            ->assertSee('Share your experience');
     }
 
     public function test_review_for_a_user_who_is_not_a_doctor_is_a_404(): void
@@ -70,7 +155,7 @@ class ReviewTest extends TestCase
 
     public function test_patient_can_only_review_a_doctor_once(): void
     {
-        $patient = User::factory()->create();
+        $patient = $this->visitedPatient();
 
         $this->postReview($patient, $this->doctor->id)->assertSessionHas('success');
         $this->postReview($patient, $this->doctor->id, ['rating' => 1])->assertSessionHas('warning');
@@ -83,7 +168,7 @@ class ReviewTest extends TestCase
     {
         // The page only shows visible reviews, so a patient whose review was hidden by a
         // moderator sees the form again. The server must still refuse a second review.
-        $patient = User::factory()->create();
+        $patient = $this->visitedPatient();
         Review::create([
             'doctor_id' => $this->doctor->id,
             'user_id' => $patient->id,
@@ -130,7 +215,7 @@ class ReviewTest extends TestCase
 
     public function test_rating_must_be_between_1_and_5(): void
     {
-        $patient = User::factory()->create();
+        $patient = $this->visitedPatient();
 
         $this->postReview($patient, $this->doctor->id, ['rating' => 6])->assertSessionHasErrors('rating');
         $this->postReview($patient, $this->doctor->id, ['rating' => 0])->assertSessionHasErrors('rating');

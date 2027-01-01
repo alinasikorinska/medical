@@ -82,6 +82,25 @@ public function appointments()
     return $this->hasMany(Appointment::class);
 }
 
+/**
+ * Whether this user has had an appointment with the doctor that has already happened
+ * and wasn't cancelled. Bookings made as a guest count when the email matches.
+ */
+public function hasVisited(User $doctor): bool
+{
+    return Appointment::where('doctor_id', $doctor->id)
+        ->where('status', '!=', 'cancelled')
+        ->where('appointment_date', '<=', now())
+        ->where(function ($query) {
+            $query->where('user_id', $this->id)
+                ->orWhere(function ($guest) {
+                    $guest->whereNull('user_id')
+                        ->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $this->email)]);
+                });
+        })
+        ->exists();
+}
+
 public function getProfilePictureUrlAttribute(): ?string
 {
     $value = (string) ($this->profile_picture ?? '');

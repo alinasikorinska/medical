@@ -17,7 +17,7 @@ A clinic booking and management app built with **Laravel 12** and **PHP 8.2+**. 
 - Browse doctor profiles with their specialties and reviews
 - Book an appointment from the doctor's live free slots
 - Cancel appointments from the personal dashboard
-- Leave one review per doctor
+- Leave one review per doctor, after an appointment with them
 - Open support tickets and chat with the clinic
 
 ### Doctor
@@ -39,8 +39,8 @@ A clinic booking and management app built with **Laravel 12** and **PHP 8.2+**. 
 
 ### Built-in safeguards
 - **No double booking:** a unique database index on `(doctor_id, active_slot)` refuses a second active appointment for the same doctor and time, even when two requests arrive together. Cancelled appointments free the slot.
-- **Review rules:** only patients can review, only doctors can be reviewed, and each patient can review a doctor once, backed by a unique index.
-- **Rate limits:** 5 login attempts a minute per email, 5 bookings a minute, 3 contact messages a minute.
+- **Review rules:** only patients who have had an appointment with the doctor (already happened, not cancelled) can review, only doctors can be reviewed, and each patient can review a doctor once, backed by a unique index.
+- **Rate limits:** 5 login attempts a minute per email, 5 bookings a minute, 3 contact messages a minute, 3 new accounts an hour per IP and 5 password reset requests an hour per IP.
 - **Role middleware** for the admin, super admin and doctor areas.
 - **Email notifications** for bookings, cancellations, updates, prescriptions and time off.
 
@@ -133,8 +133,8 @@ Tests use an in-memory SQLite database, so they don't touch your data. They cove
 
 - **Booking** (`tests/Feature/AppointmentBookingTest.php`): free slots, working hours, time off, booking, validation, cancelling and who may cancel
 - **Double booking** (`tests/Feature/DoubleBookingTest.php`): the unique index, including a replayed race between two bookings
-- **Reviews** (`tests/Feature/ReviewTest.php`): who can review whom, and once only
-- **Rate limits** (`tests/Feature/RateLimitTest.php`): login, booking and the contact form
+- **Reviews** (`tests/Feature/ReviewTest.php`): who can review whom, only after a visit, and once only
+- **Rate limits** (`tests/Feature/RateLimitTest.php`): login, booking, the contact form, registration and password reset
 
 ---
 
