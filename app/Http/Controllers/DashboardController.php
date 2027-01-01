@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdatePatientProfileRequest;
 use Illuminate\Http\Request;
 use App\Models\Appointment;
 
@@ -41,19 +42,10 @@ public function index(Request $request)
     return view('dashboard', compact('appointments', 'tickets', 'activeTicket'));
 }
 
-public function updateProfile(Request $request)
+public function updateProfile(UpdatePatientProfileRequest $request)
 {
     $user = auth()->user();
-    if ($user->role !== 'patient') {
-        abort(403);
-    }
-
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'surname' => 'required|string|max:255',
-        'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $user->id],
-        'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-    ]);
+    $validated = $request->validated();
 
     if ($request->hasFile('profile_picture')) {
         $upload = $this->storeAvatar($request->file('profile_picture'));

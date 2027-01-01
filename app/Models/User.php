@@ -55,6 +55,32 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+public function isPatient(): bool
+{
+    return $this->role === 'patient';
+}
+
+public function isDoctor(): bool
+{
+    return $this->role === 'doctor';
+}
+
+public function isAdmin(): bool
+{
+    return $this->role === 'admin';
+}
+
+public function isSuperAdmin(): bool
+{
+    return $this->role === 'super-admin';
+}
+
+/** Admins and super-admins: the people who run the clinic's side of the app. */
+public function isStaff(): bool
+{
+    return $this->isAdmin() || $this->isSuperAdmin();
+}
+
 public function doctorProfile()
 {
     return $this->hasOne(DoctorProfile::class);

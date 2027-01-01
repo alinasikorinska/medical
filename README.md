@@ -156,6 +156,8 @@ Tests use an in-memory SQLite database, so they don't touch your data. They cove
 - **Double booking** (`tests/Feature/DoubleBookingTest.php`): the unique index, including a replayed race between two bookings
 - **Reviews** (`tests/Feature/ReviewTest.php`): who can review whom, only after a visit, and once only
 - **Rate limits** (`tests/Feature/RateLimitTest.php`): login, booking, the contact form, registration and password reset
+- **Authorization** (`tests/Feature/AuthorizationTest.php`): which role can do what, from the policies in `app/Policies` and the panel middleware
+- **Forms** (`tests/Feature/FormRequestTest.php`): the rules and messages in `app/Http/Requests`
 
 ---
 

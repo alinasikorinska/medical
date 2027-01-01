@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Http\Requests\Auth\SendResetLinkRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -25,29 +29,9 @@ class AuthController extends Controller
         ]);
     }
 
-    /** Successful sign-ups allowed from one IP address per hour. */
-    private const REGISTRATIONS_PER_HOUR = 3;
-
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        // Counts only accounts actually created, so a mistyped captcha or password
-        // doesn't use up a real person's allowance.
-        $registerKey = 'register:' . $request->ip();
-        if (RateLimiter::tooManyAttempts($registerKey, self::REGISTRATIONS_PER_HOUR)) {
-            throw ValidationException::withMessages([
-                'email' => 'Too many accounts were created from your network. Please try again in an hour.',
-            ]);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users'],
-            'password' => 'required|string|min:8|confirmed',
-            'captcha_answer' => 'required|string|max:20',
-            'website' => 'nullable|string|max:0',
-        ]);
+        $validated = $request->validated();
 
         $expectedCaptcha = (string) $request->session()->get('register_captcha_answer', '');
         if ($expectedCaptcha === '' || trim((string) $validated['captcha_answer']) !== $expectedCaptcha) {
@@ -65,7 +49,8 @@ class AuthController extends Controller
             'role' => 'patient', 
         ]);
 
-        RateLimiter::hit($registerKey, 3600);
+        // RegisterRequest refuses new sign-ups once this reaches the limit.
+        RateLimiter::hit($request->rateLimitKey(), 3600);
 
         $request->session()->forget('register_captcha_answer');
         Auth::login($user);
@@ -74,12 +59,9 @@ class AuthController extends Controller
         return redirect()->route('verification.notice')->with('status', 'Please verify your email address to continue.');
     }
 
-public function login(Request $request)
+public function login(LoginRequest $request)
 {
-    $credentials = $request->validate([
-        'email' => ['required', 'email', 'max:255'],
-        'password' => ['required', 'string', 'max:255'],
-    ]);
+    $credentials = $request->validated();
 
     if (Auth::attempt($credentials, $request->has('remember'))) {
         
@@ -127,12 +109,8 @@ public function login(Request $request)
         return view('auth.forgot-password');
     }
 
-    public function sendResetLinkEmail(Request $request)
+    public function sendResetLinkEmail(SendResetLinkRequest $request)
     {
-        $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-        ]);
-
         $status = Password::sendResetLink(
             $request->only('email')
         );
@@ -154,14 +132,8 @@ public function login(Request $request)
         ]);
     }
 
-    public function resetPassword(Request $request)
+    public function resetPassword(ResetPasswordRequest $request)
     {
-        $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'confirmed', 'min:8', 'max:255'],
-        ]);
-
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password) {

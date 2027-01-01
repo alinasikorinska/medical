@@ -130,13 +130,13 @@
                                     Close Chat
                                 </button>
                             </form>
-                            <form id="admin-assign-form" action="{{ route('admin.messages.assign', $activeTicket->id) }}" method="POST" class="{{ $activeTicket->admin_id === auth()->id() ? 'hidden' : '' }}">
+                            <form id="admin-assign-form" action="{{ route('admin.messages.assign', $activeTicket->id) }}" method="POST" class="{{ auth()->user()->can('unassign', $activeTicket) ? 'hidden' : '' }}">
                                 @csrf
                                 <button id="admin-assign-button" type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">
                                     Assign to me
                                 </button>
                             </form>
-                            <form id="admin-unassign-form" action="{{ route('admin.messages.unassign', $activeTicket->id) }}" method="POST" class="{{ $activeTicket->admin_id === auth()->id() ? '' : 'hidden' }}">
+                            <form id="admin-unassign-form" action="{{ route('admin.messages.unassign', $activeTicket->id) }}" method="POST" class="{{ auth()->user()->can('unassign', $activeTicket) ? '' : 'hidden' }}">
                                 @csrf
                                 <button id="admin-unassign-button" type="submit" class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200">
                                     Unassign

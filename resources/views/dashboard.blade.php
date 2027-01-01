@@ -72,13 +72,13 @@
                 class="px-8 py-2.5 rounded-xl font-bold text-sm transition-all duration-200">
             Support History
         </button>
-        @if(auth()->user()->role === 'patient')
+        @can('updatePatientProfile', auth()->user())
             <button @click="setTab('profile')" 
                     :class="tab === 'profile' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500'" 
                     class="px-8 py-2.5 rounded-xl font-bold text-sm transition-all duration-200">
                 Update Profile
             </button>
-        @endif
+        @endcan
     </div>
 
     <div x-show="tab === 'appointments'" x-transition>
@@ -111,7 +111,7 @@
         @endforelse
     </div>
 
-    @if(auth()->user()->role === 'patient')
+    @can('updatePatientProfile', auth()->user())
         <div x-show="tab === 'profile'" x-transition>
             <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
                 <h2 class="text-xl font-bold text-gray-800 mb-1">Update Profile</h2>
@@ -161,7 +161,7 @@
                 </form>
             </div>
         </div>
-    @endif
+    @endcan
 
    <div x-show="tab === 'tickets'" x-transition>
     <div class="flex items-center justify-between mb-4">
