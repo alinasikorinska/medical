@@ -108,6 +108,27 @@ DB_PASSWORD=
 
 ---
 
+## Deploying a live demo (Render)
+
+The repo includes a `Dockerfile` (PHP 8.3 FPM + nginx) and `docker/start.sh`, which creates a fresh SQLite database and seeds the demo data each time the container starts. On Render's free plan that means every wake-up starts from a clean demo.
+
+1. On Render, choose **New > Web Service** and connect this repo.
+2. Pick **Docker** as the language and the **Free** instance type.
+3. Add these environment variables:
+
+| Variable | Value |
+|---|---|
+| `APP_KEY` | output of `php artisan key:generate --show` |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_URL` | your Render address, such as `https://medical-xxxx.onrender.com` |
+| `DB_CONNECTION` | `sqlite` |
+| `MAIL_MAILER` | `log` |
+
+Free services sleep after 15 minutes without visitors and take about a minute to wake, and the demo data resets each time.
+
+---
+
 ## Demo accounts
 
 The seeder creates these accounts. All use the password `password123`. They're for local demos only.

@@ -11,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
    ->withMiddleware(function (Middleware $middleware) {
+    // Render (and most hosts) put a proxy in front of the app. Trusting it makes
+    // $request->ip() the visitor's real IP, which the rate limiters rely on,
+    // and lets Laravel see that the original request was HTTPS.
+    $middleware->trustProxies(at: '*');
+
     $middleware->alias([
         'admin' => \App\Http\Middleware\AdminMiddleware::class,
         'superadmin' => \App\Http\Middleware\SuperAdminMiddleware::class,
