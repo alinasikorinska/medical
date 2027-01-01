@@ -30,13 +30,18 @@
 
         <div class="bg-white rounded-2xl border border-gray-100 p-6 mb-8">
             <h2 class="text-lg font-bold text-gray-900 mb-4">Add Admin</h2>
+            {{-- Every form on this page uses the same field names, so _form tells which one old() belongs to. --}}
+            @php
+                $creating = old('_form') === 'create';
+            @endphp
             <form action="{{ route('superadmin.admins.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
+                <input type="hidden" name="_form" value="create">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" name="name" required maxlength="255" placeholder="First name" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="surname" required maxlength="255" placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
-                    <input type="email" name="email" required maxlength="255" placeholder="Email" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="name" value="{{ $creating ? old('name') : '' }}" required maxlength="255" placeholder="First name" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="surname" value="{{ $creating ? old('surname') : '' }}" required maxlength="255" placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="phone" value="{{ $creating ? old('phone') : '' }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
+                    <input type="email" name="email" value="{{ $creating ? old('email') : '' }}" required maxlength="255" placeholder="Email" class="rounded-xl border-gray-200 text-sm">
                     <input type="password" name="password" required minlength="8" maxlength="255" placeholder="Password" class="rounded-xl border-gray-200 text-sm">
                     <input type="password" name="password_confirmation" required minlength="8" maxlength="255" placeholder="Confirm password" class="rounded-xl border-gray-200 text-sm">
                 </div>
@@ -53,6 +58,9 @@
 
         <div class="space-y-4">
             @forelse($admins as $admin)
+                @php
+                    $editing = old('_form') === 'edit-' . $admin->id;
+                @endphp
                 <div class="bg-white rounded-2xl border border-gray-100 p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
@@ -81,11 +89,12 @@
 
                     <form action="{{ route('superadmin.admins.update', $admin->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
+                        <input type="hidden" name="_form" value="edit-{{ $admin->id }}">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" name="name" value="{{ $admin->name }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="surname" value="{{ $admin->surname }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="phone" value="{{ $admin->phone }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="rounded-xl border-gray-200 text-sm">
-                            <input type="email" name="email" value="{{ $admin->email }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="name" value="{{ $editing ? old('name') : $admin->name }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="surname" value="{{ $editing ? old('surname') : $admin->surname }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="phone" value="{{ $editing ? old('phone') : $admin->phone }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="rounded-xl border-gray-200 text-sm">
+                            <input type="email" name="email" value="{{ $editing ? old('email') : $admin->email }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
                             <input type="password" name="password" minlength="8" maxlength="255" placeholder="New password (optional)" class="rounded-xl border-gray-200 text-sm">
                             <input type="password" name="password_confirmation" minlength="8" maxlength="255" placeholder="Confirm new password" class="rounded-xl border-gray-200 text-sm">
                         </div>

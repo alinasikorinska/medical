@@ -75,7 +75,8 @@ public function receivedMessages()
 }
 public function averageRating()
 {
-    return round($this->reviews()->where('status', 'visible')->avg('rating'), 1) ?: 0;
+    // avg() is null when the doctor has no visible reviews, and round() must not get null.
+    return round((float) $this->reviews()->where('status', 'visible')->avg('rating'), 1);
 }
 public function appointments()
 {

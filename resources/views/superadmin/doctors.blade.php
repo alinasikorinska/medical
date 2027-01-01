@@ -30,41 +30,46 @@
 
         <div class="bg-white rounded-2xl border border-gray-100 p-6 mb-8">
             <h2 class="text-lg font-bold text-gray-900 mb-4">Add Doctor</h2>
+            {{-- Every form on this page uses the same field names, so _form tells which one old() belongs to. --}}
+            @php
+                $creating = old('_form') === 'create';
+            @endphp
             <form action="{{ route('superadmin.doctors.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
+                <input type="hidden" name="_form" value="create">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input type="text" name="name" required maxlength="255" placeholder="First name" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="surname" required maxlength="255" placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
-                    <input type="text" name="phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
-                    <input type="email" name="email" required maxlength="255" placeholder="Email" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="name" value="{{ $creating ? old('name') : '' }}" required maxlength="255" placeholder="First name" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="surname" value="{{ $creating ? old('surname') : '' }}" required maxlength="255" placeholder="Surname" class="rounded-xl border-gray-200 text-sm">
+                    <input type="text" name="phone" value="{{ $creating ? old('phone') : '' }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" placeholder="Phone" class="rounded-xl border-gray-200 text-sm">
+                    <input type="email" name="email" value="{{ $creating ? old('email') : '' }}" required maxlength="255" placeholder="Email" class="rounded-xl border-gray-200 text-sm">
                     <input type="password" name="password" required minlength="8" maxlength="255" placeholder="Password" class="rounded-xl border-gray-200 text-sm">
                     <input type="password" name="password_confirmation" required minlength="8" maxlength="255" placeholder="Confirm password" class="rounded-xl border-gray-200 text-sm">
-                    <input type="number" min="0" max="80" name="experience_years" required placeholder="Experience years" class="rounded-xl border-gray-200 text-sm">
-                    <input type="number" step="0.01" min="0" name="price_per_visit" required placeholder="Price per visit" class="rounded-xl border-gray-200 text-sm">
-                    <input type="number" min="5" max="240" name="slot_duration_minutes" required placeholder="Slot duration (min)" class="rounded-xl border-gray-200 text-sm">
+                    <input type="number" min="0" max="80" name="experience_years" value="{{ $creating ? old('experience_years') : '' }}" required placeholder="Experience years" class="rounded-xl border-gray-200 text-sm">
+                    <input type="number" step="0.01" min="0" name="price_per_visit" value="{{ $creating ? old('price_per_visit') : '' }}" required placeholder="Price per visit" class="rounded-xl border-gray-200 text-sm">
+                    <input type="number" min="5" max="240" name="slot_duration_minutes" value="{{ $creating ? old('slot_duration_minutes') : '' }}" required placeholder="Slot duration (min)" class="rounded-xl border-gray-200 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Profile Picture</label>
                     <input type="file" name="profile_picture" accept=".jpg,.jpeg,.png,.webp,.avif" class="text-sm">
                 </div>
-                <textarea name="bio" rows="3" maxlength="4000" placeholder="Bio..." class="w-full rounded-xl border-gray-200 text-sm"></textarea>
+                <textarea name="bio" rows="3" maxlength="4000" placeholder="Bio..." class="w-full rounded-xl border-gray-200 text-sm">{{ $creating ? old('bio') : '' }}</textarea>
 
                 <div>
                     <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Specialties</p>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
                         @foreach($specialties as $specialty)
                             <label class="inline-flex items-center gap-2 text-sm">
-                                <input type="checkbox" name="specialties[]" value="{{ $specialty->id }}" class="rounded border-gray-300 text-blue-600">
+                                <input type="checkbox" name="specialties[]" value="{{ $specialty->id }}" @checked($creating && in_array($specialty->id, (array) old('specialties', []))) class="rounded border-gray-300 text-blue-600">
                                 {{ $specialty->name }}
                             </label>
                         @endforeach
                     </div>
                     <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">
                         <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-700">
-                            <input type="checkbox" name="use_new_specialty" value="1" class="rounded border-gray-300 text-blue-600">
+                            <input type="checkbox" name="use_new_specialty" value="1" @checked($creating && old('use_new_specialty')) class="rounded border-gray-300 text-blue-600">
                             + New Specialty
                         </label>
-                        <input type="text" name="new_specialty_name" maxlength="100" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
+                        <input type="text" name="new_specialty_name" value="{{ $creating ? old('new_specialty_name') : '' }}" maxlength="100" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
                     </div>
                 </div>
 
@@ -74,12 +79,12 @@
                         @foreach($days as $day)
                             <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-center border border-gray-100 rounded-xl p-3">
                                 <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-700">
-                                    <input type="checkbox" name="working_days[]" value="{{ $day }}" class="rounded border-gray-300 text-blue-600">
+                                    <input type="checkbox" name="working_days[]" value="{{ $day }}" @checked($creating && in_array($day, (array) old('working_days', []), true)) class="rounded border-gray-300 text-blue-600">
                                     {{ $day }}
                                 </label>
                                 <div class="md:col-span-3 grid grid-cols-2 gap-2">
-                                    <input type="time" name="day_start[{{ $day }}]" value="09:00" class="rounded-xl border-gray-200 text-sm">
-                                    <input type="time" name="day_end[{{ $day }}]" value="17:00" class="rounded-xl border-gray-200 text-sm">
+                                    <input type="time" name="day_start[{{ $day }}]" value="{{ $creating ? old("day_start.$day") : '09:00' }}" class="rounded-xl border-gray-200 text-sm">
+                                    <input type="time" name="day_end[{{ $day }}]" value="{{ $creating ? old("day_end.$day") : '17:00' }}" class="rounded-xl border-gray-200 text-sm">
                                 </div>
                             </div>
                         @endforeach
@@ -95,9 +100,13 @@
         <div class="space-y-4">
             @forelse($doctors as $doctor)
                 @php
+                    $editing = old('_form') === 'edit-' . $doctor->id;
                     $profile = $doctor->doctorProfile;
                     $doctorWorking = $profile->working_days ?? [];
-                    $selectedSpecialties = $profile ? $profile->specialties->pluck('id')->all() : [];
+                    $selectedSpecialties = $editing
+                        ? (array) old('specialties', [])
+                        : ($profile ? $profile->specialties->pluck('id')->all() : []);
+                    $selectedDays = $editing ? (array) old('working_days', []) : array_keys($doctorWorking);
                 @endphp
                 <div class="bg-white rounded-2xl border border-gray-100 p-6">
                     <div class="flex items-center justify-between mb-4">
@@ -127,39 +136,40 @@
 
                     <form action="{{ route('superadmin.doctors.update', $doctor->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
+                        <input type="hidden" name="_form" value="edit-{{ $doctor->id }}">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" name="name" value="{{ $doctor->name }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="surname" value="{{ $doctor->surname }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
-                            <input type="text" name="phone" value="{{ $doctor->phone }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="rounded-xl border-gray-200 text-sm">
-                            <input type="email" name="email" value="{{ $doctor->email }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="name" value="{{ $editing ? old('name') : $doctor->name }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="surname" value="{{ $editing ? old('surname') : $doctor->surname }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
+                            <input type="text" name="phone" value="{{ $editing ? old('phone') : $doctor->phone }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="rounded-xl border-gray-200 text-sm">
+                            <input type="email" name="email" value="{{ $editing ? old('email') : $doctor->email }}" required maxlength="255" class="rounded-xl border-gray-200 text-sm">
                             <input type="password" name="password" minlength="8" maxlength="255" placeholder="New password (optional)" class="rounded-xl border-gray-200 text-sm">
                             <input type="password" name="password_confirmation" minlength="8" maxlength="255" placeholder="Confirm new password" class="rounded-xl border-gray-200 text-sm">
-                            <input type="number" min="0" max="80" name="experience_years" value="{{ $profile->experience_years ?? 0 }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="number" step="0.01" min="0" name="price_per_visit" value="{{ $profile->price_per_visit ?? 0 }}" required class="rounded-xl border-gray-200 text-sm">
-                            <input type="number" min="5" max="240" name="slot_duration_minutes" value="{{ $profile->slot_duration_minutes ?? 30 }}" required class="rounded-xl border-gray-200 text-sm">
+                            <input type="number" min="0" max="80" name="experience_years" value="{{ $editing ? old('experience_years') : ($profile->experience_years ?? 0) }}" required class="rounded-xl border-gray-200 text-sm">
+                            <input type="number" step="0.01" min="0" name="price_per_visit" value="{{ $editing ? old('price_per_visit') : ($profile->price_per_visit ?? 0) }}" required class="rounded-xl border-gray-200 text-sm">
+                            <input type="number" min="5" max="240" name="slot_duration_minutes" value="{{ $editing ? old('slot_duration_minutes') : ($profile->slot_duration_minutes ?? 30) }}" required class="rounded-xl border-gray-200 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Profile Picture</label>
                             <input type="file" name="profile_picture" accept=".jpg,.jpeg,.png,.webp,.avif" class="text-sm">
                         </div>
-                        <textarea name="bio" rows="3" maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm">{{ $profile->bio ?? '' }}</textarea>
+                        <textarea name="bio" rows="3" maxlength="4000" class="w-full rounded-xl border-gray-200 text-sm">{{ $editing ? old('bio') : ($profile->bio ?? '') }}</textarea>
 
                         <div>
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Specialties</p>
                             <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
                                 @foreach($specialties as $specialty)
                                     <label class="inline-flex items-center gap-2 text-sm">
-                                        <input type="checkbox" name="specialties[]" value="{{ $specialty->id }}" {{ in_array($specialty->id, $selectedSpecialties, true) ? 'checked' : '' }} class="rounded border-gray-300 text-blue-600">
+                                        <input type="checkbox" name="specialties[]" value="{{ $specialty->id }}" @checked(in_array($specialty->id, $selectedSpecialties)) class="rounded border-gray-300 text-blue-600">
                                         {{ $specialty->name }}
                                     </label>
                                 @endforeach
                             </div>
                             <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">
                                 <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-700">
-                                    <input type="checkbox" name="use_new_specialty" value="1" class="rounded border-gray-300 text-blue-600">
+                                    <input type="checkbox" name="use_new_specialty" value="1" @checked($editing && old('use_new_specialty')) class="rounded border-gray-300 text-blue-600">
                                     + New Specialty
                                 </label>
-                                <input type="text" name="new_specialty_name" maxlength="100" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
+                                <input type="text" name="new_specialty_name" value="{{ $editing ? old('new_specialty_name') : '' }}" maxlength="100" placeholder="Custom specialty name..." class="md:col-span-2 rounded-xl border-gray-200 text-sm">
                             </div>
                         </div>
 
@@ -171,10 +181,14 @@
                                         $window = $doctorWorking[$day] ?? null;
                                         $start = $window ? explode('-', $window)[0] : '09:00';
                                         $end = $window ? explode('-', $window)[1] : '17:00';
+                                        if ($editing) {
+                                            $start = old("day_start.$day");
+                                            $end = old("day_end.$day");
+                                        }
                                     @endphp
                                     <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-center border border-gray-100 rounded-xl p-3">
                                         <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-700">
-                                            <input type="checkbox" name="working_days[]" value="{{ $day }}" {{ isset($doctorWorking[$day]) ? 'checked' : '' }} class="rounded border-gray-300 text-blue-600">
+                                            <input type="checkbox" name="working_days[]" value="{{ $day }}" @checked(in_array($day, $selectedDays, true)) class="rounded border-gray-300 text-blue-600">
                                             {{ $day }}
                                         </label>
                                         <div class="md:col-span-3 grid grid-cols-2 gap-2">
