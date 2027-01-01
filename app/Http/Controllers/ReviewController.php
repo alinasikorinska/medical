@@ -2,29 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Review;
+use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
     public function store(Request $request, $doctorId)
 {
+    // The {id} in the URL must belong to a doctor. Anything else is a 404,
+    // so reviews can't be attached to patients or admins.
+    $doctor = User::where('role', 'doctor')->findOrFail($doctorId);
+
+    $user = $request->user();
+    if ($user->role !== 'patient') {
+        return back()->with('warning', 'Only patients can leave reviews.');
+    }
+
     $request->validate([
         'rating' => 'required|integer|min:1|max:5',
         'comment' => 'required|string|max:500',
     ]);
 
-    \App\Models\Review::create([
-        'user_id' => auth()->id(),
-        'doctor_id' => $doctorId,
-        'rating' => $request->rating,
-        'comment' => $request->comment,
-        'status' => 'visible',
-    ]);
+    // Checked here for a friendly message. The unique index on (doctor_id, user_id)
+    // still stops a duplicate if two requests arrive at the same moment.
+    $alreadyReviewed = Review::where('doctor_id', $doctor->id)
+        ->where('user_id', $user->id)
+        ->exists();
+    if ($alreadyReviewed) {
+        return back()->with('warning', 'You have already reviewed this specialist.');
+    }
+
+    try {
+        Review::create([
+            'user_id' => $user->id,
+            'doctor_id' => $doctor->id,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+            'status' => 'visible',
+        ]);
+    } catch (UniqueConstraintViolationException $e) {
+        return back()->with('warning', 'You have already reviewed this specialist.');
+    }
 
     return back()->with('success', 'Review posted successfully!');
 }
 
-public function updateStatus(Request $request, \App\Models\Review $review)
+public function updateStatus(Request $request, Review $review)
 {
     $user = auth()->user();
     if (!$user || !in_array($user->role, ['admin', 'super-admin'], true)) {
@@ -47,7 +72,7 @@ public function updateStatus(Request $request, \App\Models\Review $review)
     return back()->with('success', "Review #{$review->id} status updated to {$validated['status']}.");
 }
 
-public function destroy(\App\Models\Review $review)
+public function destroy(Review $review)
 {
     $user = auth()->user();
     if (!$user || $user->role !== 'super-admin') {
