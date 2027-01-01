@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -16,6 +17,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureRateLimiting();
+
+        // The live demo is served over HTTPS behind a proxy, so build every link
+        // and asset URL with https to avoid mixed-content warnings.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
         try {
             if (Schema::hasTable('settings')) {

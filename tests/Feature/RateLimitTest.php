@@ -223,4 +223,29 @@ class RateLimitTest extends TestCase
 
         Notification::assertSentTimes(ResetPassword::class, 5);
     }
+
+    public function test_limits_count_each_visitor_behind_a_proxy_separately(): void
+    {
+        // On Render every request reaches the app from the same proxy address.
+        // Trusting the proxy means the limit follows the visitor's real IP
+        // (X-Forwarded-For), so one busy visitor doesn't block everyone else.
+        Setting::create(['key' => 'contact_email', 'value' => 'clinic@example.test']);
+
+        $send = fn (string $visitorIp) => $this
+            ->withServerVariables(['REMOTE_ADDR' => '10.10.0.1'])
+            ->withHeader('X-Forwarded-For', $visitorIp)
+            ->from('/')
+            ->post(route('contact.send'), [
+                'name' => 'Visitor',
+                'email' => 'visitor@example.test',
+                'message' => 'Hello',
+            ]);
+
+        for ($i = 0; $i < 3; $i++) {
+            $send('203.0.113.5')->assertSessionHas('success');
+        }
+        $send('203.0.113.5')->assertSessionHas('warning');
+
+        $send('198.51.100.7')->assertSessionHas('success');
+    }
 }
