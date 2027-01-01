@@ -2,21 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SendContactMessageRequest;
 use App\Models\Setting;
-use Illuminate\Http\Request;
 use App\Mail\ContactFormMail;
 use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
-    public function send(Request $request)
+    public function send(SendContactMessageRequest $request)
     {
         try {
-            $data = $request->validate([
-                'name' => 'required|string|max:255',
-                'email' => 'required|email|max:255',
-                'message' => 'required|string|max:5000'
-            ]);
+            $data = $request->validated();
 
             $recipient = Setting::where('key', 'contact_email')->value('value');
             if (!$recipient) {

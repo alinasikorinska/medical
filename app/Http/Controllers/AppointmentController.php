@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BookAppointmentRequest;
 use App\Models\Setting;
 use App\Mail\AppointmentBookedMail;
 use App\Mail\AppointmentCancelledMail;
 use App\Services\DoctorAvailabilityService;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Appointment;
 use App\Models\User;
@@ -19,17 +21,8 @@ class AppointmentController extends Controller
     {
     }
 
-public function store(Request $request, $doctorId)
+public function store(BookAppointmentRequest $request, $doctorId)
 {
-    $request->validate([
-        'patient_name' => 'required|string|max:255',
-        'patient_email' => 'required|email|max:255',
-        'patient_phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/'],
-        'notes' => 'nullable|string|max:2000',
-        'appointment_date' => 'required|date',
-        'appointment_time' => 'required|date_format:H:i',
-    ]);
-
     $dateTime = Carbon::parse($request->appointment_date . ' ' . $request->appointment_time);
     $doctor = User::where('id', $doctorId)
         ->where('role', 'doctor')
@@ -118,12 +111,9 @@ public function getAvailableSlots(Request $request, $doctorId)
 public function cancel(Appointment $appointment)
 {
     $user = auth()->user();
-    $ownsByUserId = (int) $appointment->user_id === (int) $user->id;
-    $ownsLegacyGuestBooking = empty($appointment->user_id)
-        && strcasecmp((string) $appointment->email, (string) $user->email) === 0;
-
-    if (!$ownsByUserId && !$ownsLegacyGuestBooking) {
-        return redirect()->route('dashboard')->with('warning', 'You cannot cancel this appointment.');
+    $access = Gate::inspect('cancel', $appointment);
+    if ($access->denied()) {
+        return redirect()->route('dashboard')->with('warning', $access->message());
     }
 
     $appointment->update([

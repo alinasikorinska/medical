@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Doctor\StoreTimeOffRequest;
+use App\Http\Requests\Doctor\UpdateCommentRequest;
+use App\Http\Requests\Doctor\UpdateProfileRequest;
 use App\Models\Appointment;
 use App\Models\DoctorTimeOff;
 use App\Models\DoctorProfile;
@@ -57,7 +60,7 @@ class DoctorController extends Controller
         return view('doctor.profile', compact('doctor', 'timeOffRequests'));
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(UpdateProfileRequest $request)
     {
         $doctor = auth()->user()->load('doctorProfile');
         $profile = $doctor->doctorProfile;
@@ -65,20 +68,7 @@ class DoctorController extends Controller
             $profile = new DoctorProfile(['user_id' => $doctor->id]);
         }
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $doctor->id],
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-            'bio' => 'nullable|string|max:4000',
-            'experience_years' => 'required|integer|min:0|max:80',
-            'price_per_visit' => 'required|numeric|min:0|max:999999.99',
-            'slot_duration_minutes' => 'required|integer|min:5|max:240',
-            'working_days' => 'array',
-            'working_days.*' => 'in:Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
-            'day_start' => 'array',
-            'day_end' => 'array',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('profile_picture')) {
             $upload = $this->storeAvatar($request->file('profile_picture'));
@@ -140,21 +130,12 @@ class DoctorController extends Controller
         return redirect()->route('doctor.settings')->with('success', 'Profile updated successfully.');
     }
 
-    public function storeTimeOff(Request $request)
+    public function storeTimeOff(StoreTimeOffRequest $request)
     {
         $doctor = auth()->user()->load('doctorProfile');
         $profile = $doctor->doctorProfile;
 
-        if (!$profile) {
-            return back()->withErrors(['time_off' => 'Doctor profile is missing.'])->withInput();
-        }
-
-        $validated = $request->validate([
-            'type' => 'required|in:day_off,sick_leave,vacation',
-            'start_at' => 'required|date',
-            'end_at' => 'required|date|after:start_at',
-            'reason' => 'nullable|string|max:2000',
-        ]);
+        $validated = $request->validated();
 
         $startAt = Carbon::parse($validated['start_at']);
         $endAt = Carbon::parse($validated['end_at']);
@@ -248,15 +229,9 @@ class DoctorController extends Controller
         return true;
     }
 
-    public function updateComment(Request $request, Appointment $appointment)
+    public function updateComment(UpdateCommentRequest $request, Appointment $appointment)
     {
-        if ((int) $appointment->doctor_id !== (int) auth()->id()) {
-            abort(403);
-        }
-
-        $validated = $request->validate([
-            'doctor_comments' => 'nullable|string|max:4000',
-        ]);
+        $validated = $request->validated();
 
         $appointment->update([
             'doctor_comments' => $validated['doctor_comments'] ?? null,

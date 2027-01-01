@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMessageRequest;
 use App\Models\Message;
 use App\Models\Ticket;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class MessageController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreMessageRequest $request)
     {
-        $request->validate([
-            'body' => 'required|string|max:4000',
-            'ticket_id' => 'nullable|integer|exists:tickets,id',
-        ]);
-
         $user = auth()->user();
         $userId = $user->id;
         $forceNew = $request->boolean('force_new', false);
@@ -24,18 +21,13 @@ class MessageController extends Controller
 
         if (!$forceNew && $requestedTicketId) {
             $ticket = Ticket::findOrFail($requestedTicketId);
-
-            $isPatientOwner = $user->role === 'patient' && $ticket->user_id === $userId;
-            $isAdmin = in_array($user->role, ['admin', 'super-admin']);
-            if (!$isPatientOwner && !$isAdmin) {
-                abort(403);
-            }
+            Gate::authorize('reply', $ticket);
 
             $updates = [];
             if ($ticket->status === 'resolved') {
                 $updates['status'] = 'ongoing';
             }
-            if ($isAdmin && $ticket->admin_id !== $userId) {
+            if ($user->isStaff() && $ticket->admin_id !== $userId) {
                 $updates['admin_id'] = $userId;
             }
             if (!empty($updates)) {
@@ -86,13 +78,7 @@ class MessageController extends Controller
         }
 
         $ticket = Ticket::findOrFail($ticketId);
-        $user = auth()->user();
-
-        $isPatientOwner = $user->role === 'patient' && $ticket->user_id === $user->id;
-        $isAdmin = in_array($user->role, ['admin', 'super-admin']);
-        if (!$isPatientOwner && !$isAdmin) {
-            abort(403);
-        }
+        Gate::authorize('view', $ticket);
 
         $messages = Message::where('ticket_id', $ticketId)
             ->orderBy('created_at', 'asc')
@@ -103,13 +89,7 @@ class MessageController extends Controller
 
     public function thread(Ticket $ticket)
     {
-        $user = auth()->user();
-
-        $isPatientOwner = $user->role === 'patient' && $ticket->user_id === $user->id;
-        $isAdmin = in_array($user->role, ['admin', 'super-admin']);
-        if (!$isPatientOwner && !$isAdmin) {
-            abort(403);
-        }
+        Gate::authorize('view', $ticket);
 
         $ticket->load([
             'admin:id,name,surname,profile_picture',
@@ -130,9 +110,7 @@ class MessageController extends Controller
 
     public function closeTicket(Ticket $ticket, Request $request)
     {
-        if ($ticket->user_id !== auth()->id()) {
-            abort(403);
-        }
+        Gate::authorize('close', $ticket);
 
         $ticket->update(['status' => 'resolved']);
 

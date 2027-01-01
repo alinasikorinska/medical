@@ -65,10 +65,6 @@
             </div>
             
             <div class="space-y-6">
-            @php
-                $canModerateReviews = auth()->check() && in_array(auth()->user()->role, ['admin', 'super-admin'], true);
-                $canDeleteReviews = auth()->check() && auth()->user()->role === 'super-admin';
-            @endphp
             <h3 class="text-2xl font-bold text-gray-900 flex items-center justify-between">
                 <div class="flex items-center">
                     Patient Reviews 
@@ -152,7 +148,7 @@
                     <div>
                         <h5 class="font-bold text-gray-900">{{ $review->user->name }}</h5>
                         <p class="text-xs text-gray-400">{{ $review->created_at->diffForHumans() }}</p>
-                        @if($canModerateReviews && $review->status === 'hidden')
+                        @if($review->status === 'hidden' && auth()->user()?->can('moderate', $review))
                             <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-gray-100 text-gray-600">Hidden</span>
                         @endif
                     </div>
@@ -166,7 +162,7 @@
                 </div>
             </div>
             <p class="text-gray-600 text-sm leading-relaxed">{{ $review->comment }}</p>
-            @if($canModerateReviews)
+            @can('moderate', $review)
                 <form action="{{ route('reviews.status', $review->id) }}" method="POST" class="mt-4 flex flex-col md:flex-row md:items-center gap-2">
                     @csrf
                     <select name="status" class="rounded-lg border-gray-200 text-xs font-semibold">
@@ -178,15 +174,15 @@
                         Update Review
                     </button>
                 </form>
-                @if($canDeleteReviews)
+                @can('delete', $review)
                     <form action="{{ route('reviews.delete', $review->id) }}" method="POST" class="mt-2" onsubmit="return confirm('Delete this review permanently? This action cannot be undone.');">
                         @csrf
                         <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
                             Delete Permanently
                         </button>
                     </form>
-                @endif
-            @endif
+                @endcan
+            @endcan
         </div>
     @endforeach
 </div>

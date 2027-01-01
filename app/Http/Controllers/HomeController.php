@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Services\DoctorAvailabilityService;
+use App\Models\Review;
 use App\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class HomeController extends Controller
 {
@@ -20,7 +21,7 @@ class HomeController extends Controller
     }
 public function showDoctor($id, DoctorAvailabilityService $availabilityService)
 {
-    $isModerator = auth()->check() && in_array(auth()->user()->role, ['admin', 'super-admin'], true);
+    $isModerator = Gate::allows('moderate', Review::class);
 
     $doctor = User::where('role', 'doctor')
         ->with(['doctorProfile.specialties', 'doctorProfile.timeOff'])
@@ -33,9 +34,7 @@ public function showDoctor($id, DoctorAvailabilityService $availabilityService)
         ->findOrFail($id);
 
     $blockedDates = $availabilityService->getBlockedDates($doctor);
-    $canReview = auth()->check()
-        && auth()->user()->role === 'patient'
-        && auth()->user()->hasVisited($doctor);
+    $canReview = Gate::allows('create', [Review::class, $doctor]);
 
     return view('doctor-profile', compact('doctor', 'blockedDates', 'canReview'));
 }

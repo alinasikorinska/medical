@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Admin\BulkDeleteAppointmentsRequest;
+use App\Http\Requests\Admin\ReplyToTicketRequest;
+use App\Http\Requests\Admin\StoreAppointmentRequest;
+use App\Http\Requests\Admin\UpdateAppointmentRequest;
+use App\Http\Requests\Admin\UpdateProfileRequest;
 use App\Models\Message;
 use App\Models\Appointment;
 use App\Models\Ticket;
@@ -12,6 +17,7 @@ use App\Mail\AppointmentUpdatedMail;
 use App\Services\DoctorAvailabilityService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 
@@ -26,16 +32,11 @@ class AdminController extends Controller
         return view('admin.profile');
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(UpdateProfileRequest $request)
     {
         $admin = auth()->user();
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $admin->id],
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('profile_picture')) {
             $upload = $this->storeAvatar($request->file('profile_picture'));
@@ -170,14 +171,15 @@ class AdminController extends Controller
 
     public function unassign(Ticket $ticket, Request $request)
     {
-        if ((int) $ticket->admin_id !== (int) auth()->id()) {
+        $access = Gate::inspect('unassign', $ticket);
+        if ($access->denied()) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Only current assignee can unassign this ticket.',
+                    'message' => $access->message(),
                 ], 403);
             }
-            return back()->withErrors(['ticket' => 'Only current assignee can unassign this ticket.']);
+            return back()->withErrors(['ticket' => $access->message()]);
         }
 
         $ticket->update(['admin_id' => null]);
@@ -193,11 +195,9 @@ class AdminController extends Controller
         return back()->with('success', "Ticket #{$ticket->id} unassigned.");
     }
 
-    public function reply(Request $request, Ticket $ticket)
+    public function reply(ReplyToTicketRequest $request, Ticket $ticket)
     {
-        $validated = $request->validate([
-            'body' => 'required|string|max:4000',
-        ]);
+        $validated = $request->validated();
 
         Message::create([
             'ticket_id' => $ticket->id,
@@ -254,17 +254,9 @@ class AdminController extends Controller
         return back()->with('success', "Ticket #{$ticket->id} marked as resolved.");
     }
 
-    public function storeAppointment(Request $request)
+    public function storeAppointment(StoreAppointmentRequest $request)
     {
-        $validated = $request->validate([
-            'full_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/'],
-            'doctor_id' => 'required|integer|exists:users,id',
-            'appointment_date' => 'required|date_format:Y-m-d',
-            'appointment_time' => 'required|date_format:H:i',
-            'status' => 'required|in:created,pending,unpaid,confirmed,cancelled',
-        ]);
+        $validated = $request->validated();
 
         $doctor = User::where('id', $validated['doctor_id'])
             ->where('role', 'doctor')
@@ -330,14 +322,9 @@ class AdminController extends Controller
         return $response;
     }
 
-    public function updateAppointment(Request $request, Appointment $appointment)
+    public function updateAppointment(UpdateAppointmentRequest $request, Appointment $appointment)
     {
-        $validated = $request->validate([
-            'doctor_id' => 'required|integer|exists:users,id',
-            'appointment_date' => 'nullable|date_format:Y-m-d',
-            'appointment_time' => 'nullable|date_format:H:i',
-            'status' => 'required|in:created,pending,unpaid,confirmed,cancelled',
-        ]);
+        $validated = $request->validated();
 
         $doctor = User::where('id', $validated['doctor_id'])
             ->where('role', 'doctor')
@@ -493,12 +480,9 @@ class AdminController extends Controller
         return back()->with('success', "Appointment #{$appointmentId} deleted.");
     }
 
-    public function bulkDeleteAppointments(Request $request)
+    public function bulkDeleteAppointments(BulkDeleteAppointmentsRequest $request)
     {
-        $validated = $request->validate([
-            'appointment_ids' => 'required|array|min:1',
-            'appointment_ids.*' => 'integer|exists:appointments,id',
-        ]);
+        $validated = $request->validated();
 
         $ids = array_values(array_unique(array_map('intval', $validated['appointment_ids'])));
         $deleted = Appointment::whereIn('id', $ids)->delete();

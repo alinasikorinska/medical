@@ -2,6 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SuperAdmin\StoreAdminRequest;
+use App\Http\Requests\SuperAdmin\StoreDoctorRequest;
+use App\Http\Requests\SuperAdmin\UpdateAdminRequest;
+use App\Http\Requests\SuperAdmin\UpdateDoctorRequest;
+use App\Http\Requests\SuperAdmin\UpdateProfileRequest;
+use App\Http\Requests\SuperAdmin\UpdateSettingsRequest;
+use App\Http\Requests\SuperAdmin\UpdateTimeOffStatusRequest;
 use App\Models\DoctorProfile;
 use App\Models\DoctorTimeOff;
 use App\Models\Setting;
@@ -9,6 +16,7 @@ use App\Models\Specialty;
 use App\Models\User;
 use App\Mail\DoctorTimeOffStatusMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -90,28 +98,9 @@ class SuperAdminController extends Controller
         return view('superadmin.profile');
     }
 
-    public function storeDoctor(Request $request)
+    public function storeDoctor(StoreDoctorRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone'],
-            'password' => 'required|string|min:8|confirmed',
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-            'bio' => 'nullable|string|max:4000',
-            'experience_years' => 'required|integer|min:0|max:80',
-            'price_per_visit' => 'required|numeric|min:0|max:999999.99',
-            'slot_duration_minutes' => 'required|integer|min:5|max:240',
-            'working_days' => 'required|array|min:1',
-            'working_days.*' => 'in:Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
-            'day_start' => 'array',
-            'day_end' => 'array',
-            'specialties' => 'nullable|array',
-            'specialties.*' => 'exists:specialties,id',
-            'use_new_specialty' => 'nullable|boolean',
-            'new_specialty_name' => 'nullable|string|max:100',
-        ]);
+        $validated = $request->validated();
 
         $workingDays = $this->buildWorkingDaysArray($request, $validated['working_days']);
 
@@ -148,32 +137,9 @@ class SuperAdminController extends Controller
         return redirect()->route('superadmin.doctors')->with('success', 'Doctor created successfully.');
     }
 
-    public function updateDoctor(Request $request, User $doctor)
+    public function updateDoctor(UpdateDoctorRequest $request, User $doctor)
     {
-        if ($doctor->role !== 'doctor') {
-            abort(404);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $doctor->id,
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $doctor->id],
-            'password' => 'nullable|string|min:8|confirmed',
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-            'bio' => 'nullable|string|max:4000',
-            'experience_years' => 'required|integer|min:0|max:80',
-            'price_per_visit' => 'required|numeric|min:0|max:999999.99',
-            'slot_duration_minutes' => 'required|integer|min:5|max:240',
-            'working_days' => 'required|array|min:1',
-            'working_days.*' => 'in:Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
-            'day_start' => 'array',
-            'day_end' => 'array',
-            'specialties' => 'nullable|array',
-            'specialties.*' => 'exists:specialties,id',
-            'use_new_specialty' => 'nullable|boolean',
-            'new_specialty_name' => 'nullable|string|max:100',
-        ]);
+        $validated = $request->validated();
 
         $workingDays = $this->buildWorkingDaysArray($request, $validated['working_days']);
         $doctorData = [
@@ -216,9 +182,7 @@ class SuperAdminController extends Controller
 
     public function deleteDoctor(User $doctor)
     {
-        if ($doctor->role !== 'doctor') {
-            abort(404);
-        }
+        Gate::authorize('manageDoctor', $doctor);
 
         $this->deleteAvatarIfExists($doctor->profile_picture);
 
@@ -227,16 +191,9 @@ class SuperAdminController extends Controller
         return redirect()->route('superadmin.doctors')->with('success', 'Doctor deleted successfully.');
     }
 
-    public function storeAdmin(Request $request)
+    public function storeAdmin(StoreAdminRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone'],
-            'password' => 'required|string|min:8|confirmed',
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-        ]);
+        $validated = $request->validated();
 
         $adminData = [
             'name' => $validated['name'],
@@ -260,20 +217,9 @@ class SuperAdminController extends Controller
         return redirect()->route('superadmin.admins')->with('success', 'Admin created successfully.');
     }
 
-    public function updateAdmin(Request $request, User $admin)
+    public function updateAdmin(UpdateAdminRequest $request, User $admin)
     {
-        if ($admin->role !== 'admin') {
-            abort(404);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $admin->id,
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $admin->id],
-            'password' => 'nullable|string|min:8|confirmed',
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-        ]);
+        $validated = $request->validated();
 
         $adminData = [
             'name' => $validated['name'],
@@ -302,9 +248,7 @@ class SuperAdminController extends Controller
 
     public function deleteAdmin(User $admin)
     {
-        if ($admin->role !== 'admin') {
-            abort(404);
-        }
+        Gate::authorize('manageAdmin', $admin);
 
         if ((int) auth()->id() === (int) $admin->id) {
             return redirect()->route('superadmin.admins')->withErrors('You cannot delete your own admin account.');
@@ -317,11 +261,9 @@ class SuperAdminController extends Controller
         return redirect()->route('superadmin.admins')->with('success', 'Admin deleted successfully.');
     }
 
-    public function updateTimeOffStatus(Request $request, DoctorTimeOff $timeOff)
+    public function updateTimeOffStatus(UpdateTimeOffStatusRequest $request, DoctorTimeOff $timeOff)
     {
-        $validated = $request->validate([
-            'status' => 'required|in:pending,approved,rejected',
-        ]);
+        $validated = $request->validated();
 
         $status = $validated['status'];
         $timeOff->status = $status;
@@ -365,13 +307,9 @@ class SuperAdminController extends Controller
         return $response;
     }
 
-    public function updateSettings(Request $request)
+    public function updateSettings(UpdateSettingsRequest $request)
     {
-        $validated = $request->validate([
-            'clinic_name' => 'required|string|max:255',
-            'contact_email' => 'required|email|max:255',
-            'contact_phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/'],
-        ]);
+        $validated = $request->validated();
 
         foreach (['clinic_name', 'contact_email', 'contact_phone'] as $key) {
             Setting::updateOrCreate(
@@ -383,18 +321,11 @@ class SuperAdminController extends Controller
         return redirect()->route('superadmin.settings')->with('success', 'Site settings updated successfully.');
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(UpdateProfileRequest $request)
     {
         $superAdmin = auth()->user();
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $superAdmin->id,
-            'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^[0-9+\-\s()]+$/', 'unique:users,phone,' . $superAdmin->id],
-            'password' => 'nullable|string|min:8|confirmed',
-            'profile_picture' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:4096',
-        ]);
+        $validated = $request->validated();
 
         $data = [
             'name' => $validated['name'],

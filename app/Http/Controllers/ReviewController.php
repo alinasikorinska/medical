@@ -2,33 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreReviewRequest;
+use App\Http\Requests\UpdateReviewStatusRequest;
 use App\Models\Review;
-use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ReviewController extends Controller
 {
-    public function store(Request $request, $doctorId)
+    public function store(StoreReviewRequest $request)
 {
-    // The {id} in the URL must belong to a doctor. Anything else is a 404,
-    // so reviews can't be attached to patients or admins.
-    $doctor = User::where('role', 'doctor')->findOrFail($doctorId);
-
+    $doctor = $request->doctor();
     $user = $request->user();
-    if ($user->role !== 'patient') {
-        return back()->with('warning', 'Only patients can leave reviews.');
-    }
-
-    // Reviews come only from people who have actually seen this doctor.
-    if (!$user->hasVisited($doctor)) {
-        return back()->with('warning', 'You can review this doctor after your appointment.');
-    }
-
-    $request->validate([
-        'rating' => 'required|integer|min:1|max:5',
-        'comment' => 'required|string|max:500',
-    ]);
 
     // Checked here for a friendly message. The unique index on (doctor_id, user_id)
     // still stops a duplicate if two requests arrive at the same moment.
@@ -54,21 +39,13 @@ class ReviewController extends Controller
     return back()->with('success', 'Review posted successfully!');
 }
 
-public function updateStatus(Request $request, Review $review)
+public function updateStatus(UpdateReviewStatusRequest $request, Review $review)
 {
-    $user = auth()->user();
-    if (!$user || !in_array($user->role, ['admin', 'super-admin'], true)) {
-        abort(403);
-    }
-
-    $validated = $request->validate([
-        'status' => 'required|in:visible,hidden',
-        'moderation_reason' => 'nullable|string|max:500',
-    ]);
+    $validated = $request->validated();
 
     $review->update([
         'status' => $validated['status'],
-        'moderated_by' => $user->id,
+        'moderated_by' => auth()->id(),
         'moderation_reason' => $validated['status'] === 'hidden'
             ? ($validated['moderation_reason'] ?? null)
             : null,
@@ -79,10 +56,7 @@ public function updateStatus(Request $request, Review $review)
 
 public function destroy(Review $review)
 {
-    $user = auth()->user();
-    if (!$user || $user->role !== 'super-admin') {
-        abort(403);
-    }
+    Gate::authorize('delete', $review);
 
     $reviewId = $review->id;
     $review->delete();
