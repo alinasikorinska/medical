@@ -102,7 +102,9 @@ class SuperAdminController extends Controller
     {
         $validated = $request->validated();
 
+        // These two can still reject the form, so they run before anything is saved.
         $workingDays = $this->buildWorkingDaysArray($request, $validated['working_days']);
+        $newSpecialtyName = $this->newSpecialtyName($request, $validated);
 
         $userData = [
             'name' => $validated['name'],
@@ -132,7 +134,7 @@ class SuperAdminController extends Controller
             'working_days' => $workingDays,
         ]);
 
-        $profile->specialties()->sync($this->resolveSpecialtyIds($request, $validated));
+        $profile->specialties()->sync($this->resolveSpecialtyIds($validated['specialties'] ?? [], $newSpecialtyName));
 
         return redirect()->route('superadmin.doctors')->with('success', 'Doctor created successfully.');
     }
@@ -141,7 +143,9 @@ class SuperAdminController extends Controller
     {
         $validated = $request->validated();
 
+        // These two can still reject the form, so they run before anything is saved.
         $workingDays = $this->buildWorkingDaysArray($request, $validated['working_days']);
+        $newSpecialtyName = $this->newSpecialtyName($request, $validated);
         $doctorData = [
             'name' => $validated['name'],
             'surname' => $validated['surname'],
@@ -175,7 +179,7 @@ class SuperAdminController extends Controller
         $profile->user_id = $doctor->id;
         $profile->save();
 
-        $profile->specialties()->sync($this->resolveSpecialtyIds($request, $validated));
+        $profile->specialties()->sync($this->resolveSpecialtyIds($validated['specialties'] ?? [], $newSpecialtyName));
 
         return redirect()->route('superadmin.doctors')->with('success', 'Doctor updated successfully.');
     }
@@ -384,30 +388,39 @@ class SuperAdminController extends Controller
         return $workingDays;
     }
 
-    private function resolveSpecialtyIds(Request $request, array $validated): array
+    /** The checked "+ New Specialty" name, or null when the form doesn't ask for a new one. */
+    private function newSpecialtyName(Request $request, array $validated): ?string
     {
-        $specialtyIds = $validated['specialties'] ?? [];
-        $newSpecialtyName = trim((string) ($validated['new_specialty_name'] ?? ''));
-        $useNewSpecialty = $request->boolean('use_new_specialty') || $newSpecialtyName !== '';
+        $name = trim((string) ($validated['new_specialty_name'] ?? ''));
 
-        if ($useNewSpecialty) {
-            if ($newSpecialtyName === '') {
-                throw ValidationException::withMessages([
-                    'new_specialty_name' => 'Please enter a new specialty name or uncheck + new specialty.',
-                ]);
+        if ($name === '') {
+            if (!$request->boolean('use_new_specialty')) {
+                return null;
             }
 
-            $slugBase = Str::slug($newSpecialtyName);
-            if ($slugBase === '') {
-                throw ValidationException::withMessages([
-                    'new_specialty_name' => 'Invalid specialty name.',
-                ]);
-            }
+            throw ValidationException::withMessages([
+                'new_specialty_name' => 'Please enter a new specialty name or uncheck + new specialty.',
+            ]);
+        }
 
+        if (Str::slug($name) === '') {
+            throw ValidationException::withMessages([
+                'new_specialty_name' => 'Invalid specialty name.',
+            ]);
+        }
+
+        return $name;
+    }
+
+    /** Creates the new specialty if there isn't one with that name yet. */
+    private function resolveSpecialtyIds(array $specialtyIds, ?string $newSpecialtyName): array
+    {
+        if ($newSpecialtyName !== null) {
             $existingByName = Specialty::whereRaw('LOWER(name) = ?', [mb_strtolower($newSpecialtyName)])->first();
             if ($existingByName) {
                 $specialtyIds[] = $existingByName->id;
             } else {
+                $slugBase = Str::slug($newSpecialtyName);
                 $slug = $slugBase;
                 $suffix = 2;
                 while (Specialty::where('slug', $slug)->exists()) {
