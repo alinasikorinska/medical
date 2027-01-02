@@ -1,3 +1,14 @@
+// On a phone the booking form is far down the page, so bring its message into view.
+window.addEventListener('load', function () {
+    const message = document.querySelector('[data-flash-message]');
+    if (!message) return;
+
+    const box = message.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) {
+        message.scrollIntoView({ block: 'center' });
+    }
+});
+
 document.addEventListener('DOMContentLoaded', function () {
     const root = document.getElementById('doctor-profile-root');
     if (!root || typeof window.flatpickr !== 'function') return;

@@ -9,6 +9,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -80,7 +82,48 @@ class DoctorPageErrorsTest extends TestCase
             ->assertSee('value="+380 67 999 8877"', false)
             ->assertSee('First visit')
             ->assertSee('value="' . $this->monday . '"', false)
-            ->assertSee('data-old-time="09:30"', false);
+            ->assertSee('data-old-time="09:30"', false)
+            // The page script scrolls to this, because on a phone the form is far down the page.
+            ->assertSee('data-flash-message role="alert"', false);
+    }
+
+    public static function bookingFields(): array
+    {
+        return array_map(fn ($field) => [$field], [
+            'patient_name', 'patient_email', 'patient_phone', 'notes', 'appointment_date', 'appointment_time',
+        ]);
+    }
+
+    #[DataProvider('bookingFields')]
+    public function test_a_booking_field_sent_as_a_list_does_not_break_the_page(string $field): void
+    {
+        $this->withoutExceptionHandling([ValidationException::class]);
+
+        $this->submit(route('appointments.book', $this->doctor->id), $this->booking([$field => ['x']]))
+            ->assertSee('role="alert"', false)
+            ->assertSee($field === 'patient_name' ? 'value="olena@example.test"' : 'value="Olena Test"', false);
+        $this->assertDatabaseCount('appointments', 0);
+    }
+
+    public function test_review_fields_sent_as_a_list_do_not_break_the_page(): void
+    {
+        $this->withoutExceptionHandling([ValidationException::class]);
+        $patient = User::factory()->create();
+        $this->appointment(['user_id' => $patient->id, 'appointment_date' => now()->subDays(3)]);
+        $review = Review::create([
+            'user_id' => User::factory()->create()->id,
+            'doctor_id' => $this->doctor->id,
+            'rating' => 4,
+            'comment' => 'Good',
+            'status' => 'visible',
+        ]);
+
+        $this->actingAs($patient)
+            ->submit(route('reviews.store', $this->doctor->id), ['rating' => ['5'], 'comment' => ['x']])
+            ->assertSee('The comment field must be a string.');
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->submit(route('reviews.status', $review), ['status' => 'hidden', 'moderation_reason' => ['x']])
+            ->assertSee('The moderation reason field must be a string.');
     }
 
     public function test_every_booking_validation_error_is_shown(): void

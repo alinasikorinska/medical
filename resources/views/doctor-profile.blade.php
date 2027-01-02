@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // Values typed before an error. A tampered form can send a list, which can't be printed as text.
+    $oldText = fn (string $field): string => is_scalar($value = old($field)) ? (string) $value : '';
+@endphp
 @if(!file_exists(public_path('hot')) && !file_exists(public_path('build/manifest.json')))
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="{{ asset('css/fallback/doctor-profile.css') }}">
@@ -82,7 +86,7 @@
                 $reviewErrors = collect(['rating', 'comment', 'status', 'moderation_reason'])->flatMap(fn ($field) => $errors->get($field));
             @endphp
             @if($reviewErrors->isNotEmpty())
-                <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+                <div data-flash-message role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
                     @foreach($reviewErrors as $error)
                         <p>{{ $error }}</p>
                     @endforeach
@@ -112,16 +116,16 @@
                             @csrf
                             <div class="flex gap-4 mb-4">
                                 <select name="rating" required class="bg-white border-none rounded-xl p-2 text-sm font-bold text-blue-600 outline-none ring-2 ring-blue-100">
-                                    <option value="5" @selected(old('rating') == 5)>5 Stars ★★★★★</option>
-                                    <option value="4" @selected(old('rating') == 4)>4 Stars ★★★★</option>
-                                    <option value="3" @selected(old('rating') == 3)>3 Stars ★★★</option>
-                                    <option value="2" @selected(old('rating') == 2)>2 Stars ★★</option>
-                                    <option value="1" @selected(old('rating') == 1)>1 Star ★</option>
+                                    <option value="5" @selected($oldText('rating') == 5)>5 Stars ★★★★★</option>
+                                    <option value="4" @selected($oldText('rating') == 4)>4 Stars ★★★★</option>
+                                    <option value="3" @selected($oldText('rating') == 3)>3 Stars ★★★</option>
+                                    <option value="2" @selected($oldText('rating') == 2)>2 Stars ★★</option>
+                                    <option value="1" @selected($oldText('rating') == 1)>1 Star ★</option>
                                 </select>
                             </div>
                             <textarea name="comment" required rows="3" maxlength="500"
                                 class="w-full border-none rounded-2xl p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500 mb-4" 
-                                placeholder="How was your visit?">{{ old('comment') }}</textarea>
+                                placeholder="How was your visit?">{{ $oldText('comment') }}</textarea>
                             <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold text-sm hover:bg-blue-700 transition">
                                 Post Review
                             </button>
@@ -180,7 +184,7 @@
                         <option value="visible" {{ $review->status === 'visible' ? 'selected' : '' }}>Visible</option>
                         <option value="hidden" {{ $review->status === 'hidden' ? 'selected' : '' }}>Hidden</option>
                     </select>
-                    <input type="text" name="moderation_reason" value="{{ old('moderation_reason') }}" maxlength="500" placeholder="Reason (optional if hidden)" class="flex-1 rounded-lg border-gray-200 text-xs">
+                    <input type="text" name="moderation_reason" value="{{ $oldText('moderation_reason') }}" maxlength="500" placeholder="Reason (optional if hidden)" class="flex-1 rounded-lg border-gray-200 text-xs">
                     <button type="submit" class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200">
                         Update Review
                     </button>
@@ -209,7 +213,7 @@
                     $bookingErrors = collect(['doctor', 'patient_name', 'patient_email', 'patient_phone', 'notes', 'appointment_date', 'appointment_time'])->flatMap(fn ($field) => $errors->get($field));
                 @endphp
                 @if($bookingErrors->isNotEmpty())
-                    <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+                    <div data-flash-message role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
                         @foreach($bookingErrors as $error)
                             <p>{{ $error }}</p>
                         @endforeach
@@ -219,25 +223,25 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Patient Details</label>
-                        <input type="text" name="patient_name" value="{{ old('patient_name') }}" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Full Name">
-                        <input type="email" name="patient_email" value="{{ old('patient_email') }}" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Email Address">
-                        <input type="tel" name="patient_phone" value="{{ old('patient_phone') }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full border-gray-200 rounded-xl p-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Phone Number">
+                        <input type="text" name="patient_name" value="{{ $oldText('patient_name') }}" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Full Name">
+                        <input type="email" name="patient_email" value="{{ $oldText('patient_email') }}" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Email Address">
+                        <input type="tel" name="patient_phone" value="{{ $oldText('patient_phone') }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full border-gray-200 rounded-xl p-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Phone Number">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Notes / Complaints (Optional)</label>
-                        <textarea name="notes" rows="3" maxlength="2000" class="w-full border-gray-200 rounded-xl p-3 bg-white focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tell the doctor your symptoms, concerns, or preferences...">{{ old('notes') }}</textarea>
+                        <textarea name="notes" rows="3" maxlength="2000" class="w-full border-gray-200 rounded-xl p-3 bg-white focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tell the doctor your symptoms, concerns, or preferences...">{{ $oldText('notes') }}</textarea>
                     </div>
 
                     <div class="pt-4">
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Appointment Date</label>
-                        <input type="text" id="date_picker" name="appointment_date" value="{{ old('appointment_date') }}" required placeholder="Select a date" 
+                        <input type="text" id="date_picker" name="appointment_date" value="{{ $oldText('appointment_date') }}" required placeholder="Select a date" 
                                class="w-full border-gray-200 rounded-xl p-3 bg-gray-50 cursor-pointer outline-none">
                     </div>
 
                     <div>
     <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Available Slots</label>
-    <select id="time_slot_container" name="appointment_time" data-old-time="{{ old('appointment_time') }}" required disabled
+    <select id="time_slot_container" name="appointment_time" data-old-time="{{ $oldText('appointment_time') }}" required disabled
             class="w-full border-gray-200 rounded-xl p-3 bg-gray-100 cursor-not-allowed outline-none">
         <option value="">Select a date first</option>
     </select>
@@ -249,12 +253,12 @@
                     <p class="text-center text-xs text-gray-400 mt-4">Safe & secure booking process.</p>
                 </form>
                 @if(session('success'))
-    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-4">
+    <div data-flash-message class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-4">
         {{ session('success') }}
     </div>
 @endif
                 @if(session('warning'))
-    <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-xl mb-4">
+    <div data-flash-message class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-xl mb-4">
         {{ session('warning') }}
     </div>
 @endif
