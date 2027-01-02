@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -54,6 +55,20 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
         ];
     }
+
+protected static function booted(): void
+{
+    // The database deletes the user's own tickets with them, but not the messages inside.
+    static::deleting(function (User $user) {
+        Message::whereIn('ticket_id', Ticket::where('user_id', $user->id)->select('id'))->delete();
+    });
+}
+
+/** In a transaction, so a failed delete also brings back the messages removed above. */
+public function delete(): ?bool
+{
+    return DB::transaction(fn () => parent::delete());
+}
 
 public function isPatient(): bool
 {
@@ -111,7 +126,8 @@ public function appointments()
 
 /**
  * Whether this user has had an appointment with the doctor that has already happened
- * and wasn't cancelled. Bookings made as a guest count when the email matches.
+ * and wasn't cancelled. Bookings made as a guest count when the email matches
+ * and this user has verified it.
  */
 public function hasVisited(User $doctor): bool
 {
@@ -119,11 +135,14 @@ public function hasVisited(User $doctor): bool
         ->where('status', '!=', 'cancelled')
         ->where('appointment_date', '<=', now())
         ->where(function ($query) {
-            $query->where('user_id', $this->id)
-                ->orWhere(function ($guest) {
+            $query->where('user_id', $this->id);
+
+            if ($this->hasVerifiedEmail()) {
+                $query->orWhere(function ($guest) {
                     $guest->whereNull('user_id')
                         ->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $this->email)]);
                 });
+            }
         })
         ->exists();
 }
