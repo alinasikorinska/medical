@@ -55,6 +55,14 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+protected static function booted(): void
+{
+    // The database deletes the user's own tickets with them, but not the messages inside.
+    static::deleting(function (User $user) {
+        Message::whereIn('ticket_id', Ticket::where('user_id', $user->id)->select('id'))->delete();
+    });
+}
+
 public function isPatient(): bool
 {
     return $this->role === 'patient';

@@ -188,9 +188,9 @@ class SuperAdminController extends Controller
     {
         Gate::authorize('manageDoctor', $doctor);
 
-        $this->deleteAvatarIfExists($doctor->profile_picture);
-
+        // The picture goes last, so a failed delete doesn't lose it.
         $doctor->delete();
+        $this->deleteAvatarIfExists($doctor->profile_picture);
 
         return redirect()->route('superadmin.doctors')->with('success', 'Doctor deleted successfully.');
     }
@@ -258,9 +258,9 @@ class SuperAdminController extends Controller
             return redirect()->route('superadmin.admins')->withErrors('You cannot delete your own admin account.');
         }
 
-        $this->deleteAvatarIfExists($admin->profile_picture);
-
+        // The picture goes last, so a failed delete doesn't lose it.
         $admin->delete();
+        $this->deleteAvatarIfExists($admin->profile_picture);
 
         return redirect()->route('superadmin.admins')->with('success', 'Admin deleted successfully.');
     }
