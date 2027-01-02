@@ -9,8 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const dayMap = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
     const enabledDays = Object.keys(workingDays).map((day) => dayMap[day]);
     const timeSelect = document.getElementById('time_slot_container');
+    const dateInput = document.getElementById('date_picker');
 
-    if (!doctorId || !timeSelect) return;
+    if (!doctorId || !timeSelect || !dateInput) return;
 
     const formatDateYmd = (date) => {
         const y = date.getFullYear();
@@ -19,7 +20,42 @@ document.addEventListener('DOMContentLoaded', function () {
         return `${y}-${m}-${d}`;
     };
 
-    window.flatpickr('#date_picker', {
+    // previousTime is the time picked before the form was sent back with an error.
+    const loadSlots = (dateStr, previousTime = '') => {
+        timeSelect.innerHTML = '<option>Loading slots...</option>';
+        timeSelect.disabled = true;
+
+        fetch(`/doctors/${doctorId}/slots?date=${dateStr}`)
+            .then((response) => response.json())
+            .then((slots) => {
+                timeSelect.innerHTML = '';
+                if (!Array.isArray(slots) || slots.length === 0) {
+                    timeSelect.innerHTML = '<option value="">No slots available</option>';
+                    return;
+                }
+
+                // That time is gone: make the patient choose again instead of picking one for them.
+                if (previousTime && !slots.includes(previousTime)) {
+                    timeSelect.innerHTML = '<option value="">Select another time</option>';
+                }
+
+                slots.forEach((slot) => {
+                    const option = document.createElement('option');
+                    option.value = slot;
+                    option.textContent = slot;
+                    option.selected = slot === previousTime;
+                    timeSelect.appendChild(option);
+                });
+                timeSelect.disabled = false;
+                timeSelect.classList.remove('bg-gray-100', 'cursor-not-allowed');
+                timeSelect.classList.add('bg-gray-50');
+            })
+            .catch(() => {
+                timeSelect.innerHTML = '<option value="">Failed to load slots</option>';
+            });
+    };
+
+    const picker = window.flatpickr(dateInput, {
         minDate: 'today',
         disable: [function (date) {
             const ymd = formatDateYmd(date);
@@ -27,31 +63,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }],
         dateFormat: 'Y-m-d',
         onChange: function (_selectedDates, dateStr) {
-            timeSelect.innerHTML = '<option>Loading slots...</option>';
-            timeSelect.disabled = true;
-
-            fetch(`/doctors/${doctorId}/slots?date=${dateStr}`)
-                .then((response) => response.json())
-                .then((slots) => {
-                    timeSelect.innerHTML = '';
-                    if (!Array.isArray(slots) || slots.length === 0) {
-                        timeSelect.innerHTML = '<option value="">No slots available</option>';
-                        return;
-                    }
-
-                    slots.forEach((slot) => {
-                        const option = document.createElement('option');
-                        option.value = slot;
-                        option.textContent = slot;
-                        timeSelect.appendChild(option);
-                    });
-                    timeSelect.disabled = false;
-                    timeSelect.classList.remove('bg-gray-100', 'cursor-not-allowed');
-                    timeSelect.classList.add('bg-gray-50');
-                })
-                .catch(() => {
-                    timeSelect.innerHTML = '<option value="">Failed to load slots</option>';
-                });
+            loadSlots(dateStr);
         },
     });
+
+    // After an error the date is already filled in, so load its slots straight away.
+    if (picker.selectedDates.length > 0) {
+        loadSlots(dateInput.value, timeSelect.dataset.oldTime);
+    } else {
+        dateInput.value = '';
+    }
 });

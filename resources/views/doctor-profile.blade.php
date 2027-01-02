@@ -77,7 +77,18 @@
                     </div>
                 @endif
             </h3>
-            
+
+            @php
+                $reviewErrors = collect(['rating', 'comment', 'status', 'moderation_reason'])->flatMap(fn ($field) => $errors->get($field));
+            @endphp
+            @if($reviewErrors->isNotEmpty())
+                <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+                    @foreach($reviewErrors as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             @auth
                 @php
                     $userReview = $doctor->reviews->where('user_id', auth()->id())->first();
@@ -101,16 +112,16 @@
                             @csrf
                             <div class="flex gap-4 mb-4">
                                 <select name="rating" required class="bg-white border-none rounded-xl p-2 text-sm font-bold text-blue-600 outline-none ring-2 ring-blue-100">
-                                    <option value="5">5 Stars ★★★★★</option>
-                                    <option value="4">4 Stars ★★★★</option>
-                                    <option value="3">3 Stars ★★★</option>
-                                    <option value="2">2 Stars ★★</option>
-                                    <option value="1">1 Star ★</option>
+                                    <option value="5" @selected(old('rating') == 5)>5 Stars ★★★★★</option>
+                                    <option value="4" @selected(old('rating') == 4)>4 Stars ★★★★</option>
+                                    <option value="3" @selected(old('rating') == 3)>3 Stars ★★★</option>
+                                    <option value="2" @selected(old('rating') == 2)>2 Stars ★★</option>
+                                    <option value="1" @selected(old('rating') == 1)>1 Star ★</option>
                                 </select>
                             </div>
                             <textarea name="comment" required rows="3" maxlength="500"
                                 class="w-full border-none rounded-2xl p-4 text-sm outline-none focus:ring-2 focus:ring-blue-500 mb-4" 
-                                placeholder="How was your visit?"></textarea>
+                                placeholder="How was your visit?">{{ old('comment') }}</textarea>
                             <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold text-sm hover:bg-blue-700 transition">
                                 Post Review
                             </button>
@@ -194,13 +205,23 @@
             <div class="bg-white p-8 rounded-3xl shadow-xl border border-blue-50 sticky top-8">
                 <h3 class="text-2xl font-bold text-gray-900 mb-6">Schedule Visit</h3>
                 
+                @php
+                    $bookingErrors = collect(['doctor', 'patient_name', 'patient_email', 'patient_phone', 'notes', 'appointment_date', 'appointment_time'])->flatMap(fn ($field) => $errors->get($field));
+                @endphp
+                @if($bookingErrors->isNotEmpty())
+                    <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+                        @foreach($bookingErrors as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
                 <form action="{{ route('appointments.book', $doctor->id) }}" method="POST" id="appointmentForm" class="space-y-4">
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Patient Details</label>
-                        <input type="text" name="patient_name" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Full Name">
-                        <input type="email" name="patient_email" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Email Address">
-                        <input type="tel" name="patient_phone" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full border-gray-200 rounded-xl p-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Phone Number">
+                        <input type="text" name="patient_name" value="{{ old('patient_name') }}" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Full Name">
+                        <input type="email" name="patient_email" value="{{ old('patient_email') }}" required maxlength="255" class="w-full border-gray-200 rounded-xl p-3 mb-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Email Address">
+                        <input type="tel" name="patient_phone" value="{{ old('patient_phone') }}" required minlength="7" maxlength="25" pattern="^[0-9+\-\s()]+$" inputmode="tel" title="Use digits and + - ( ) only" class="w-full border-gray-200 rounded-xl p-3 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Phone Number">
                     </div>
 
                     <div>
@@ -210,13 +231,13 @@
 
                     <div class="pt-4">
                         <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Appointment Date</label>
-                        <input type="text" id="date_picker" name="appointment_date" required placeholder="Select a date" 
+                        <input type="text" id="date_picker" name="appointment_date" value="{{ old('appointment_date') }}" required placeholder="Select a date" 
                                class="w-full border-gray-200 rounded-xl p-3 bg-gray-50 cursor-pointer outline-none">
                     </div>
 
                     <div>
     <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Available Slots</label>
-    <select id="time_slot_container" name="appointment_time" required disabled
+    <select id="time_slot_container" name="appointment_time" data-old-time="{{ old('appointment_time') }}" required disabled
             class="w-full border-gray-200 rounded-xl p-3 bg-gray-100 cursor-not-allowed outline-none">
         <option value="">Select a date first</option>
     </select>
