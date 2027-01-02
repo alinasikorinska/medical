@@ -63,7 +63,8 @@ class DoctorAvailabilityService
             $slotStart = $cursor->copy();
             $slotEnd = $slotStart->copy()->addMinutes($slotDurationMinutes);
 
-            if ($selectedDate->isToday() && $slotStart->lte($now)) {
+            // Already passed, whether earlier today or on a past date.
+            if ($slotStart->lte($now)) {
                 continue;
             }
 
