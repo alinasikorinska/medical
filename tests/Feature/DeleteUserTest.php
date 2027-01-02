@@ -104,6 +104,26 @@ class DeleteUserTest extends TestCase
         Storage::disk($this->disk)->assertExists('avatars/staff.jpg');
     }
 
+    public function test_a_failed_delete_keeps_the_users_chat_messages(): void
+    {
+        $owner = User::factory()->doctor()->create();
+        $this->ticketWithReply($owner, User::factory()->create(['role' => 'admin']));
+        // Runs after the messages have been deleted, like an error from the database would.
+        User::deleting(function () {
+            throw new RuntimeException('Delete failed');
+        });
+
+        try {
+            $this->post(route('superadmin.doctors.delete', $owner));
+            $this->fail('The delete should have failed.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Delete failed', $e->getMessage());
+        }
+
+        $this->assertModelExists($owner);
+        $this->assertSame(['Question', 'Answer'], Message::orderBy('id')->pluck('body')->all());
+    }
+
     public function test_deleting_a_ticket_owner_leaves_no_messages_behind(): void
     {
         $owner = User::factory()->doctor()->create();

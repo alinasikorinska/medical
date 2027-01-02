@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -61,6 +62,12 @@ protected static function booted(): void
     static::deleting(function (User $user) {
         Message::whereIn('ticket_id', Ticket::where('user_id', $user->id)->select('id'))->delete();
     });
+}
+
+/** In a transaction, so a failed delete also brings back the messages removed above. */
+public function delete(): ?bool
+{
+    return DB::transaction(fn () => parent::delete());
 }
 
 public function isPatient(): bool
